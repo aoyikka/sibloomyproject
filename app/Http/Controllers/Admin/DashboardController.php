@@ -10,8 +10,6 @@ use Illuminate\Contracts\View\View;
 
 class DashboardController extends Controller
 {
-    private const LOW_STOCK_THRESHOLD = 10;
-
     public function __invoke(): View
     {
         $orderCounts = Order::query()
@@ -30,9 +28,9 @@ class DashboardController extends Controller
             'pendingConfirmationCount' => $orderCounts->get(Order::STATUS_PENDING_CONFIRMATION, 0),
             'processingCount' => $orderCounts->get(Order::STATUS_PROCESSING, 0),
             'lowStockFlowerCount' => Flower::query()
-                ->where('stock', '<=', self::LOW_STOCK_THRESHOLD)
+                ->where('stock', '<=', Flower::LOW_STOCK_THRESHOLD)
                 ->count(),
-            'lowStockThreshold' => self::LOW_STOCK_THRESHOLD,
+            'lowStockThreshold' => Flower::LOW_STOCK_THRESHOLD,
             'recentOrders' => Order::query()
                 ->latest()
                 ->limit(8)

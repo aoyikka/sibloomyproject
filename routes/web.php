@@ -1,7 +1,9 @@
 <?php
 
-use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FlowerController;
+use App\Http\Controllers\Admin\InventoryAdjustmentController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +16,18 @@ Route::middleware(['auth', 'admin', 'verified'])->group(function () {
     Route::resource('/admin/categories', CategoryController::class)
         ->except('show')
         ->names('admin.categories');
+    Route::resource('/admin/flowers', FlowerController::class)
+        ->except('show')
+        ->names('admin.flowers');
+    Route::get('/admin/flowers/{flower}', [FlowerController::class, 'show'])->name('admin.flowers.show');
+    Route::patch('/admin/flowers/{flower}/toggle-active', [FlowerController::class, 'toggleActive'])
+        ->name('admin.flowers.toggle-active');
+    Route::get('/admin/flowers/{flower}/adjust-stock', [InventoryAdjustmentController::class, 'create'])
+        ->name('admin.flowers.adjust-stock');
+    Route::post('/admin/flowers/{flower}/adjust-stock', [InventoryAdjustmentController::class, 'store'])
+        ->name('admin.flowers.adjust-stock.store');
+    Route::get('/admin/inventory-adjustments', [InventoryAdjustmentController::class, 'index'])
+        ->name('admin.inventory-adjustments.index');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
