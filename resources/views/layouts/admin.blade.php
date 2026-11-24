@@ -56,7 +56,7 @@
                             ['label' => 'Dashboard', 'route' => 'dashboard', 'icon' => 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z'],
                             ['label' => 'Products', 'route' => null, 'icon' => 'M4 7.5 12 3l8 4.5v9L12 21l-8-4.5zM4 7.5l8 4.5 8-4.5M12 12v9'],
                             ['label' => 'Flower Inventory', 'route' => null, 'icon' => 'M12 12c-5-1-6-5-5-9 4 1 6 4 5 9ZM12 12c1-5 5-6 9-5-1 4-4 6-9 5ZM12 12c5 1 6 5 5 9-4-1-6-4-5-9ZM12 12c-1 5-5 6-9 5 1-4 4-6 9-5ZM12 12v9'],
-                            ['label' => 'Categories', 'route' => null, 'icon' => 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
+                            ['label' => 'Categories', 'route' => 'admin.categories.index', 'active' => 'admin.categories.*', 'icon' => 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
                             ['label' => 'Orders', 'route' => null, 'icon' => 'M6 3h12l2 3v15H4V6zM8 10h8M8 14h8M8 18h5'],
                             ['label' => 'Payments', 'route' => null, 'icon' => 'M3 6h18v13H3zM3 10h18M7 15h4'],
                             ['label' => 'Bouquet Capacity', 'route' => null, 'icon' => 'M4 5h16v15H4zM8 3v4M16 3v4M4 9h16M8 13h3M8 16h6'],
@@ -73,8 +73,8 @@
                                 title="{{ $item['label'] }}"
                                 @class([
                                     'group flex items-center justify-start gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition',
-                                    'bg-rose-50 text-rose-600' => request()->routeIs($item['route']),
-                                    'text-slate-600 hover:bg-rose-50 hover:text-rose-600' => ! request()->routeIs($item['route']),
+                                    'bg-rose-50 text-rose-600' => request()->routeIs($item['active'] ?? $item['route']),
+                                    'text-slate-600 hover:bg-rose-50 hover:text-rose-600' => ! request()->routeIs($item['active'] ?? $item['route']),
                                 ])>
                                 <svg aria-hidden="true" class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="{{ $item['icon'] }}" />
