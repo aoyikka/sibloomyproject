@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FlowerController;
 use App\Http\Controllers\Admin\InventoryAdjustmentController;
+use App\Http\Controllers\Admin\OccasionController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -17,6 +18,9 @@ Route::middleware(['auth', 'admin', 'verified'])->group(function () {
     Route::resource('/admin/categories', CategoryController::class)
         ->except('show')
         ->names('admin.categories');
+    Route::resource('/admin/occasions', OccasionController::class)
+        ->except('show')
+        ->names('admin.occasions');
     Route::resource('/admin/flowers', FlowerController::class)
         ->except('show')
         ->names('admin.flowers');

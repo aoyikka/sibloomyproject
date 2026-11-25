@@ -44,6 +44,30 @@
                     @error('is_active')<p class="mt-2 text-sm text-rose-600">{{ $message }}</p>@enderror
                 </div>
 
+                <div>
+                    <label for="primary_color" class="mb-2 block text-sm font-medium text-slate-700">Primary color <span class="text-rose-500">*</span></label>
+                    <select id="primary_color" name="primary_color" required class="block w-full rounded-xl border border-rose-100 bg-white px-4 py-3 text-sm text-slate-700 outline-none focus:border-rose-300 focus:ring-4 focus:ring-rose-100">
+                        <option value="">Choose primary color</option>
+                        @foreach ($colors as $value => $label)
+                            <option value="{{ $value }}" @selected(old('primary_color', $product?->primary_color) === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    @error('primary_color')<p class="mt-2 text-sm text-rose-600">{{ $message }}</p>@enderror
+                </div>
+
+                <div>
+                    <label for="secondary_colors" class="mb-2 block text-sm font-medium text-slate-700">Secondary colors <span class="font-normal text-slate-400">(optional)</span></label>
+                    <input type="hidden" name="secondary_colors_present" value="1">
+                    <select id="secondary_colors" name="secondary_colors[]" multiple size="4" class="block w-full rounded-xl border border-rose-100 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-rose-300 focus:ring-4 focus:ring-rose-100">
+                        @foreach ($colors as $value => $label)
+                            <option value="{{ $value }}" @selected(in_array($value, old('secondary_colors', $product?->secondary_colors ?? []), true))>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <p class="mt-1.5 text-xs text-slate-400">Use Ctrl (Windows) or Command (Mac) to select multiple colors. The primary color cannot also be secondary.</p>
+                    @error('secondary_colors')<p class="mt-2 text-sm text-rose-600">{{ $message }}</p>@enderror
+                    @error('secondary_colors.*')<p class="mt-2 text-sm text-rose-600">{{ $message }}</p>@enderror
+                </div>
+
                 <div class="md:col-span-2">
                     <label for="description" class="mb-2 block text-sm font-medium text-slate-700">Description <span class="font-normal text-slate-400">(optional)</span></label>
                     <textarea id="description" name="description" rows="4" class="block w-full rounded-xl border border-rose-100 px-4 py-3 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-rose-300 focus:ring-4 focus:ring-rose-100" placeholder="Describe this bouquet...">{{ old('description', $product?->description) }}</textarea>
@@ -68,6 +92,36 @@
                     <p class="mt-2 text-xs text-slate-400">Uploading a new image replaces the current one. An invalid form submission will not remove or replace it.</p>
                 </div>
             </div>
+        </section>
+
+        <section class="rounded-2xl border border-rose-100 bg-white p-5 shadow-sm shadow-rose-100/50 sm:p-7">
+            <h2 class="text-base font-semibold text-slate-800">Occasions</h2>
+            <p class="mt-1 text-sm text-slate-500">Optionally associate this bouquet with one or more occasions.</p>
+            <input type="hidden" name="occasion_ids_present" value="1">
+            @php
+                $oldOccasionIds = collect(old('occasion_ids', $selectedOccasionIds) ?? [])->map(fn ($id) => (string) $id)->all();
+            @endphp
+            @if ($occasions->isEmpty())
+                <p class="mt-4 rounded-xl bg-rose-50/70 px-4 py-3 text-sm text-slate-500">No active occasions are available yet. You can create occasions from <a href="{{ route('admin.occasions.index') }}" class="font-medium text-rose-600 underline underline-offset-2">Occasions</a>.</p>
+            @else
+                <div class="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($occasions as $occasion)
+                        <label class="flex items-start gap-3 rounded-xl border border-rose-100 px-4 py-3 text-sm text-slate-700 transition hover:bg-rose-50/50">
+                            <input type="checkbox" name="occasion_ids[]" value="{{ $occasion->id }}"
+                                @checked(in_array((string) $occasion->id, $oldOccasionIds, true))
+                                class="mt-0.5 rounded border-rose-200 text-rose-500 focus:ring-rose-300">
+                            <span>
+                                <span class="block font-medium">{{ $occasion->name }}</span>
+                                @if (! $occasion->is_active)
+                                    <span class="mt-0.5 block text-xs text-amber-600">Inactive — existing assignment only</span>
+                                @endif
+                            </span>
+                        </label>
+                    @endforeach
+                </div>
+            @endif
+            @error('occasion_ids')<p class="mt-2 text-sm text-rose-600">{{ $message }}</p>@enderror
+            @error('occasion_ids.*')<p class="mt-2 text-sm text-rose-600">{{ $message }}</p>@enderror
         </section>
 
         <section class="rounded-2xl border border-rose-100 bg-white p-5 shadow-sm shadow-rose-100/50 sm:p-7">

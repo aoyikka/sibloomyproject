@@ -34,6 +34,8 @@ class ProductManagementTest extends TestCase
             'description' => 'A composed bouquet.',
             'price' => '45.50',
             'is_active' => 1,
+            'primary_color' => 'pink',
+            'secondary_colors' => ['white', 'peach'],
             'image' => UploadedFile::fake()->image('bouquet.jpg'),
             'ingredients' => [
                 ['flower_id' => $rose->id, 'stems_required' => 3],
@@ -43,6 +45,8 @@ class ProductManagementTest extends TestCase
 
         $product = Product::query()->where('name', $name)->firstOrFail();
         $this->assertSame(2, $product->ingredients()->count());
+        $this->assertSame('pink', $product->primary_color);
+        $this->assertSame(['white', 'peach'], $product->secondary_colors);
         $this->assertSame(50, $rose->fresh()->stock);
         Storage::disk('public')->assertExists($product->image);
 
@@ -162,6 +166,7 @@ class ProductManagementTest extends TestCase
             'name' => 'Invalid Composition '.Str::lower(Str::random(8)),
             'price' => '10.00',
             'is_active' => 1,
+            'primary_color' => 'pink',
             'ingredients' => [
                 ['flower_id' => $flower->id, 'stems_required' => 1],
                 ['flower_id' => $flower->id, 'stems_required' => 0],
@@ -177,6 +182,7 @@ class ProductManagementTest extends TestCase
             'name' => 'Inactive Composition '.Str::lower(Str::random(8)),
             'price' => '10.00',
             'is_active' => 1,
+            'primary_color' => 'pink',
             'ingredients' => [['flower_id' => $inactive->id, 'stems_required' => 1]],
         ])->assertSessionHasErrors('ingredients.0.flower_id');
     }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Flower;
+use App\Models\Occasion;
 use App\Models\Product;
 use App\Models\ProductIngredient;
 use Illuminate\Contracts\View\View;
@@ -12,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Rule;
 use Throwable;
 
 class ProductController extends Controller
@@ -26,6 +28,7 @@ class ProductController extends Controller
 
         $products = Product::query()
             ->withCount(['ingredients', 'orderItems'])
+            ->with('occasions:id,name,slug')
             ->when($search !== '', fn ($query) => $query->where('name', 'like', '%'.$search.'%'))
             ->when(isset($filters['status']), fn ($query) => $query->where('is_active', $filters['status'] === 'active'))
             ->orderBy('name')
@@ -46,6 +49,9 @@ class ProductController extends Controller
         return view('admin.products.form', [
             'product' => null,
             'flowers' => Flower::active()->orderBy('name')->get(['id', 'name']),
+            'occasions' => Occasion::active()->orderBy('name')->get(['id', 'name']),
+            'selectedOccasionIds' => [],
+            'colors' => Product::COLORS,
             'ingredientRows' => [['flower_id' => '', 'stems_required' => 1]],
             'isEditing' => false,
         ]);
@@ -64,9 +70,12 @@ class ProductController extends Controller
                     'price' => $validated['price'],
                     'image' => $imagePath,
                     'is_active' => $validated['is_active'],
+                    'primary_color' => $validated['primary_color'],
+                    'secondary_colors' => $validated['secondary_colors'] ?? [],
                 ]);
 
                 $this->syncIngredients($product, $validated['ingredients']);
+                $this->syncOccasions($product, $validated['occasion_ids'] ?? []);
 
                 return $product;
             });
@@ -85,7 +94,10 @@ class ProductController extends Controller
 
     public function show(Product $product): View
     {
-        $product->load(['ingredients' => fn ($query) => $query->with('flower')->orderBy('id')]);
+        $product->load([
+            'ingredients' => fn ($query) => $query->with('flower')->orderBy('id'),
+            'occasions:id,name,slug',
+        ]);
 
         return view('admin.products.show', compact('product'));
     }
@@ -94,6 +106,8 @@ class ProductController extends Controller
     {
         $product->load(['ingredients.flower']);
         $existingFlowerIds = $product->ingredients->pluck('flower_id');
+        $product->load('occasions:id,name,slug');
+        $existingOccasionIds = $product->occasions->pluck('id');
 
         return view('admin.products.form', [
             'product' => $product,
@@ -103,6 +117,14 @@ class ProductController extends Controller
                 })
                 ->orderBy('name')
                 ->get(['id', 'name', 'is_active']),
+            'occasions' => Occasion::query()
+                ->where(function ($query) use ($existingOccasionIds) {
+                    $query->active()->orWhereIn('id', $existingOccasionIds);
+                })
+                ->orderBy('name')
+                ->get(['id', 'name', 'is_active']),
+            'selectedOccasionIds' => $existingOccasionIds->map(fn ($id) => (string) $id)->all(),
+            'colors' => Product::COLORS,
             'ingredientRows' => $product->ingredients->map(fn (ProductIngredient $ingredient) => [
                 'flower_id' => $ingredient->flower_id,
                 'stems_required' => $ingredient->stems_required,
@@ -132,10 +154,17 @@ class ProductController extends Controller
                     'price' => $validated['price'],
                     'image' => $imagePath,
                     'is_active' => $validated['is_active'],
+                    'primary_color' => $validated['primary_color'] ?? $lockedProduct->primary_color,
+                    'secondary_colors' => array_key_exists('secondary_colors_present', $validated)
+                        ? ($validated['secondary_colors'] ?? [])
+                        : ($lockedProduct->secondary_colors ?? []),
                 ]);
 
                 if (array_key_exists('ingredients', $validated)) {
                     $this->syncIngredients($lockedProduct, $validated['ingredients']);
+                }
+                if (array_key_exists('occasion_ids_present', $validated)) {
+                    $this->syncOccasions($lockedProduct, $validated['occasion_ids'] ?? []);
                 }
             });
         } catch (Throwable $exception) {
@@ -208,6 +237,13 @@ class ProductController extends Controller
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'remove_image' => ['nullable', 'boolean'],
             'is_active' => ['required', 'boolean'],
+            'primary_color' => [$creating ? 'required' : 'nullable', 'string', Rule::in(array_keys(Product::COLORS))],
+            'secondary_colors' => ['nullable', 'array', 'max:'.count(Product::COLORS)],
+            'secondary_colors.*' => ['string', 'distinct', Rule::in(array_keys(Product::COLORS)), 'different:primary_color'],
+            'occasion_ids_present' => ['sometimes', 'boolean'],
+            'secondary_colors_present' => ['sometimes', 'boolean'],
+            'occasion_ids' => ['nullable', 'array'],
+            'occasion_ids.*' => ['integer', 'distinct', 'exists:occasions,id'],
             'ingredients' => [$creating ? 'required' : 'sometimes', 'array', 'min:1'],
             'ingredients.*.flower_id' => ['required', 'integer', 'distinct', 'exists:flowers,id'],
             'ingredients.*.stems_required' => ['required', 'integer', 'min:1', 'max:4294967295'],
@@ -216,6 +252,38 @@ class ProductController extends Controller
             'ingredients.*.flower_id.distinct' => 'Each flower can only appear once in the composition.',
             'ingredients.*.stems_required.min' => 'Each ingredient must require at least one stem per bouquet.',
         ]);
+    }
+
+    private function syncOccasions(Product $product, array $occasionIds): void
+    {
+        $occasionIds = collect($occasionIds)->map(fn ($id) => (int) $id)->unique()->sort()->values();
+        $selectedOccasions = Occasion::query()
+            ->whereIn('id', $occasionIds)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('id');
+        $existingIds = $product->occasions()
+            ->lockForUpdate()
+            ->pluck('occasions.id')
+            ->map(fn ($id) => (int) $id);
+
+        foreach ($occasionIds as $index => $occasionId) {
+            $occasion = $selectedOccasions->get($occasionId);
+            if ($occasion === null) {
+                throw ValidationException::withMessages([
+                    "occasion_ids.{$index}" => 'A selected occasion no longer exists.',
+                ]);
+            }
+
+            if (! $occasion->is_active && ! $existingIds->contains($occasionId)) {
+                throw ValidationException::withMessages([
+                    "occasion_ids.{$index}" => 'Inactive occasions cannot be assigned to new products.',
+                ]);
+            }
+        }
+
+        $product->occasions()->sync($occasionIds->all());
     }
 
     private function syncIngredients(Product $product, array $ingredients): void

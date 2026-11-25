@@ -36,6 +36,24 @@
                     @endif
                 </div>
                 <p class="mt-4 text-3xl font-semibold text-rose-500">{{ number_format((float) $product->price, 2) }}</p>
+                <div class="mt-5 flex flex-wrap gap-2">
+                    @if ($product->primary_color)
+                        <span class="rounded-full bg-rose-50 px-3 py-1 text-xs font-medium text-rose-700">Primary: {{ \App\Models\Product::COLORS[$product->primary_color] ?? $product->primary_color }}</span>
+                    @endif
+                    @foreach ($product->secondary_colors ?? [] as $color)
+                        <span class="rounded-full bg-pink-50 px-3 py-1 text-xs font-medium text-pink-700">Secondary: {{ \App\Models\Product::COLORS[$color] ?? $color }}</span>
+                    @endforeach
+                </div>
+                @if ($product->occasions->isNotEmpty())
+                    <div class="mt-5 border-t border-rose-50 pt-5">
+                        <h3 class="text-sm font-medium text-slate-700">Occasions</h3>
+                        <div class="mt-2 flex flex-wrap gap-2">
+                            @foreach ($product->occasions as $occasion)
+                                <span class="rounded-full bg-violet-50 px-3 py-1 text-xs font-medium text-violet-700">{{ $occasion->name }}</span>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
                 @if ($product->description)
                     <div class="mt-6 border-t border-rose-50 pt-5">
                         <h3 class="text-sm font-medium text-slate-700">Description</h3>

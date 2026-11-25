@@ -61,12 +61,13 @@
             </div>
         @else
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[850px] text-left text-sm">
+                <table class="w-full min-w-[980px] text-left text-sm">
                     <thead class="bg-rose-50/50 text-xs uppercase tracking-wide text-slate-400">
                         <tr>
                             <th scope="col" class="px-5 py-3 font-medium">Product</th>
                             <th scope="col" class="px-5 py-3 font-medium">Selling price</th>
                             <th scope="col" class="px-5 py-3 font-medium">Flower varieties</th>
+                            <th scope="col" class="px-5 py-3 font-medium">Colors & occasions</th>
                             <th scope="col" class="px-5 py-3 font-medium">Status</th>
                             <th scope="col" class="px-5 py-3 text-right font-medium">Actions</th>
                         </tr>
@@ -95,6 +96,19 @@
                                 </td>
                                 <td class="whitespace-nowrap px-5 py-4 font-medium text-slate-700">{{ number_format((float) $product->price, 2) }}</td>
                                 <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ number_format($product->ingredients_count) }}</td>
+                                <td class="px-5 py-4">
+                                    <div class="flex flex-wrap gap-1">
+                                        @if ($product->primary_color)
+                                            <span class="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium capitalize text-rose-600">{{ \App\Models\Product::COLORS[$product->primary_color] ?? $product->primary_color }} (primary)</span>
+                                        @endif
+                                        @foreach ($product->occasions as $occasion)
+                                            <span class="rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-700">{{ $occasion->name }}</span>
+                                        @endforeach
+                                        @if (! $product->primary_color && $product->occasions->isEmpty())
+                                            <span class="text-xs text-slate-400">Not set</span>
+                                        @endif
+                                    </div>
+                                </td>
                                 <td class="whitespace-nowrap px-5 py-4">
                                     @if ($product->is_active)
                                         <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">Active</span>
