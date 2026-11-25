@@ -14,16 +14,27 @@ class Order extends Model
     public const STATUS_COMPLETED = 'completed';
     public const STATUS_CANCELLED = 'cancelled';
 
+    public const STATUSES = [
+        self::STATUS_PENDING_CONFIRMATION => 'Pending Confirmation',
+        self::STATUS_CONFIRMED => 'Confirmed',
+        self::STATUS_PROCESSING => 'Processing',
+        self::STATUS_READY_FOR_PICKUP => 'Ready for Pickup',
+        self::STATUS_COMPLETED => 'Completed',
+        self::STATUS_CANCELLED => 'Cancelled',
+    ];
+
     protected $fillable = [
         'order_code',
         'customer_name',
         'whatsapp_number',
+        'customer_email',
         'pickup_date',
         'pickup_time',
         'subtotal',
         'total',
         'status',
         'stock_deducted_at',
+        'rejection_reason',
     ];
 
     protected function casts(): array

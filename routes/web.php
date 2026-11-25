@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FlowerController;
 use App\Http\Controllers\Admin\InventoryAdjustmentController;
+use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OccasionController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -33,6 +34,13 @@ Route::middleware(['auth', 'admin', 'verified'])->group(function () {
         ->name('admin.flowers.adjust-stock.store');
     Route::get('/admin/inventory-adjustments', [InventoryAdjustmentController::class, 'index'])
         ->name('admin.inventory-adjustments.index');
+    Route::get('/admin/orders', [OrderController::class, 'index'])->name('admin.orders.index');
+    Route::get('/admin/orders/{order}', [OrderController::class, 'show'])->name('admin.orders.show');
+    Route::post('/admin/orders/{order}/confirm', [OrderController::class, 'confirm'])->name('admin.orders.confirm');
+    Route::post('/admin/orders/{order}/reject', [OrderController::class, 'reject'])->name('admin.orders.reject');
+    Route::post('/admin/orders/{order}/start-processing', [OrderController::class, 'startProcessing'])->name('admin.orders.start-processing');
+    Route::post('/admin/orders/{order}/ready-for-pickup', [OrderController::class, 'markReadyForPickup'])->name('admin.orders.ready-for-pickup');
+    Route::post('/admin/orders/{order}/complete', [OrderController::class, 'complete'])->name('admin.orders.complete');
     Route::resource('/admin/products', ProductController::class)
         ->except('show')
         ->names('admin.products');
