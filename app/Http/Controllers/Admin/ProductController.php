@@ -1,0 +1,276 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Flower;
+use App\Models\Product;
+use App\Models\ProductIngredient;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Throwable;
+
+class ProductController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'status' => ['nullable', 'in:active,inactive'],
+        ]);
+        $search = trim($filters['search'] ?? '');
+
+        $products = Product::query()
+            ->withCount(['ingredients', 'orderItems'])
+            ->when($search !== '', fn ($query) => $query->where('name', 'like', '%'.$search.'%'))
+            ->when(isset($filters['status']), fn ($query) => $query->where('is_active', $filters['status'] === 'active'))
+            ->orderBy('name')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.products.index', [
+            'products' => $products,
+            'filters' => [
+                'search' => $search,
+                'status' => $filters['status'] ?? '',
+            ],
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('admin.products.form', [
+            'product' => null,
+            'flowers' => Flower::active()->orderBy('name')->get(['id', 'name']),
+            'ingredientRows' => [['flower_id' => '', 'stems_required' => 1]],
+            'isEditing' => false,
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $this->validatedProductData($request, creating: true);
+        $imagePath = $request->file('image')?->store('products', 'public');
+
+        try {
+            $product = DB::transaction(function () use ($validated, $imagePath): Product {
+                $product = Product::create([
+                    'name' => $validated['name'],
+                    'description' => $validated['description'] ?? null,
+                    'price' => $validated['price'],
+                    'image' => $imagePath,
+                    'is_active' => $validated['is_active'],
+                ]);
+
+                $this->syncIngredients($product, $validated['ingredients']);
+
+                return $product;
+            });
+        } catch (Throwable $exception) {
+            if ($imagePath !== null) {
+                Storage::disk('public')->delete($imagePath);
+            }
+
+            throw $exception;
+        }
+
+        return redirect()
+            ->route('admin.products.show', $product)
+            ->with('success', 'Ready-made bouquet product created successfully.');
+    }
+
+    public function show(Product $product): View
+    {
+        $product->load(['ingredients' => fn ($query) => $query->with('flower')->orderBy('id')]);
+
+        return view('admin.products.show', compact('product'));
+    }
+
+    public function edit(Product $product): View
+    {
+        $product->load(['ingredients.flower']);
+        $existingFlowerIds = $product->ingredients->pluck('flower_id');
+
+        return view('admin.products.form', [
+            'product' => $product,
+            'flowers' => Flower::query()
+                ->where(function ($query) use ($existingFlowerIds) {
+                    $query->active()->orWhereIn('id', $existingFlowerIds);
+                })
+                ->orderBy('name')
+                ->get(['id', 'name', 'is_active']),
+            'ingredientRows' => $product->ingredients->map(fn (ProductIngredient $ingredient) => [
+                'flower_id' => $ingredient->flower_id,
+                'stems_required' => $ingredient->stems_required,
+            ])->values(),
+            'isEditing' => true,
+        ]);
+    }
+
+    public function update(Request $request, Product $product): RedirectResponse
+    {
+        $validated = $this->validatedProductData($request, creating: false);
+        $newImagePath = $request->file('image')?->store('products', 'public');
+        $previousImagePath = $product->image;
+        $removeImage = $newImagePath === null && $request->boolean('remove_image');
+        $imagePath = $newImagePath ?? ($removeImage ? null : $previousImagePath);
+
+        try {
+            DB::transaction(function () use ($validated, $product, $imagePath): void {
+                $lockedProduct = Product::query()
+                    ->whereKey($product->getKey())
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $lockedProduct->update([
+                    'name' => $validated['name'],
+                    'description' => $validated['description'] ?? null,
+                    'price' => $validated['price'],
+                    'image' => $imagePath,
+                    'is_active' => $validated['is_active'],
+                ]);
+
+                if (array_key_exists('ingredients', $validated)) {
+                    $this->syncIngredients($lockedProduct, $validated['ingredients']);
+                }
+            });
+        } catch (Throwable $exception) {
+            if ($newImagePath !== null) {
+                Storage::disk('public')->delete($newImagePath);
+            }
+
+            throw $exception;
+        }
+
+        if ($previousImagePath !== null && $imagePath !== $previousImagePath) {
+            Storage::disk('public')->delete($previousImagePath);
+        }
+
+        return redirect()
+            ->route('admin.products.show', $product)
+            ->with('success', 'Product details and bouquet composition updated successfully.');
+    }
+
+    public function toggleActive(Product $product): RedirectResponse
+    {
+        $product->is_active = ! $product->is_active;
+        $product->save();
+
+        return redirect()
+            ->route('admin.products.index')
+            ->with('success', $product->is_active
+                ? 'Product activated successfully.'
+                : 'Product deactivated and unavailable for future orders.');
+    }
+
+    public function destroy(Product $product): RedirectResponse
+    {
+        $deleted = DB::transaction(function () use ($product): bool {
+            $product = Product::query()
+                ->whereKey($product->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($product->orderItems()->exists()) {
+                return false;
+            }
+
+            $product->delete();
+
+            return true;
+        });
+
+        if (! $deleted) {
+            return redirect()
+                ->route('admin.products.index')
+                ->with('error', 'This product has historical order references and cannot be deleted. Deactivate it instead.');
+        }
+
+        if ($product->image !== null) {
+            Storage::disk('public')->delete($product->image);
+        }
+
+        return redirect()
+            ->route('admin.products.index')
+            ->with('success', 'Product deleted successfully.');
+    }
+
+    private function validatedProductData(Request $request, bool $creating): array
+    {
+        return $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'price' => ['required', 'decimal:0,2', 'min:0', 'max:99999999.99'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'remove_image' => ['nullable', 'boolean'],
+            'is_active' => ['required', 'boolean'],
+            'ingredients' => [$creating ? 'required' : 'sometimes', 'array', 'min:1'],
+            'ingredients.*.flower_id' => ['required', 'integer', 'distinct', 'exists:flowers,id'],
+            'ingredients.*.stems_required' => ['required', 'integer', 'min:1', 'max:4294967295'],
+        ], [
+            'ingredients.min' => 'A ready-made bouquet must contain at least one flower variety.',
+            'ingredients.*.flower_id.distinct' => 'Each flower can only appear once in the composition.',
+            'ingredients.*.stems_required.min' => 'Each ingredient must require at least one stem per bouquet.',
+        ]);
+    }
+
+    private function syncIngredients(Product $product, array $ingredients): void
+    {
+        $flowerIds = collect($ingredients)->pluck('flower_id')->map(fn ($id) => (int) $id)->unique()->sort()->values();
+        $flowers = Flower::query()
+            ->whereIn('id', $flowerIds)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('id');
+        $existing = $product->ingredients()
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('flower_id');
+        $submittedIds = [];
+
+        foreach ($ingredients as $index => $ingredient) {
+            $flowerId = (int) $ingredient['flower_id'];
+            $stemsRequired = (int) $ingredient['stems_required'];
+            $flower = $flowers->get($flowerId);
+
+            if ($flower === null) {
+                throw ValidationException::withMessages([
+                    "ingredients.{$index}.flower_id" => 'The selected flower no longer exists.',
+                ]);
+            }
+
+            $previous = $existing->get($flowerId);
+            if (! $flower->is_active) {
+                if ($previous !== null && $previous->stems_required === $stemsRequired) {
+                    $submittedIds[] = $flowerId;
+                    continue;
+                }
+
+                throw ValidationException::withMessages([
+                    "ingredients.{$index}.flower_id" => 'Inactive flowers cannot be added or changed in a bouquet composition.',
+                ]);
+            }
+
+            if ($previous === null) {
+                ProductIngredient::create([
+                    'product_id' => $product->getKey(),
+                    'flower_id' => $flowerId,
+                    'stems_required' => $stemsRequired,
+                ]);
+            } elseif ($previous->stems_required !== $stemsRequired) {
+                $previous->update(['stems_required' => $stemsRequired]);
+            }
+
+            $submittedIds[] = $flowerId;
+        }
+
+        $product->ingredients()
+            ->whereNotIn('flower_id', $submittedIds)
+            ->delete();
+    }
+}

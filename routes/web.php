@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FlowerController;
 use App\Http\Controllers\Admin\InventoryAdjustmentController;
+use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +29,12 @@ Route::middleware(['auth', 'admin', 'verified'])->group(function () {
         ->name('admin.flowers.adjust-stock.store');
     Route::get('/admin/inventory-adjustments', [InventoryAdjustmentController::class, 'index'])
         ->name('admin.inventory-adjustments.index');
+    Route::resource('/admin/products', ProductController::class)
+        ->except('show')
+        ->names('admin.products');
+    Route::get('/admin/products/{product}', [ProductController::class, 'show'])->name('admin.products.show');
+    Route::patch('/admin/products/{product}/toggle-active', [ProductController::class, 'toggleActive'])
+        ->name('admin.products.toggle-active');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

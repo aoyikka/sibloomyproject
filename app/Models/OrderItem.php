@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Validation\ValidationException;
 
 class OrderItem extends Model
 {
@@ -29,6 +30,25 @@ class OrderItem extends Model
             'unit_price' => 'decimal:2',
             'subtotal' => 'decimal:2',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (OrderItem $item): void {
+            if (
+                $item->item_type !== self::TYPE_READY_MADE
+                || $item->product_id === null
+                || (! $item->isDirty('product_id') && ! $item->isDirty('item_type'))
+            ) {
+                return;
+            }
+
+            if (! Product::active()->whereKey($item->product_id)->exists()) {
+                throw ValidationException::withMessages([
+                    'product_id' => 'Inactive products cannot be added to new orders.',
+                ]);
+            }
+        });
     }
 
     public function order(): BelongsTo
