@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\BouquetCapacityController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FlowerController;
 use App\Http\Controllers\Admin\InventoryAdjustmentController;
@@ -43,6 +44,13 @@ Route::middleware(['auth', 'admin', 'verified'])->group(function () {
     Route::post('/admin/orders/{order}/start-processing', [OrderController::class, 'startProcessing'])->name('admin.orders.start-processing');
     Route::post('/admin/orders/{order}/ready-for-pickup', [OrderController::class, 'markReadyForPickup'])->name('admin.orders.ready-for-pickup');
     Route::post('/admin/orders/{order}/complete', [OrderController::class, 'complete'])->name('admin.orders.complete');
+    Route::get('/admin/bouquet-capacity', [BouquetCapacityController::class, 'index'])->name('admin.bouquet-capacity.index');
+    Route::put('/admin/bouquet-capacity/default', [BouquetCapacityController::class, 'updateDefault'])->name('admin.bouquet-capacity.default.update');
+    Route::get('/admin/bouquet-capacity/overrides/create', [BouquetCapacityController::class, 'create'])->name('admin.bouquet-capacity.overrides.create');
+    Route::post('/admin/bouquet-capacity/overrides', [BouquetCapacityController::class, 'store'])->name('admin.bouquet-capacity.overrides.store');
+    Route::get('/admin/bouquet-capacity/overrides/{dailyBouquetCapacity}/edit', [BouquetCapacityController::class, 'edit'])->name('admin.bouquet-capacity.overrides.edit');
+    Route::put('/admin/bouquet-capacity/overrides/{dailyBouquetCapacity}', [BouquetCapacityController::class, 'update'])->name('admin.bouquet-capacity.overrides.update');
+    Route::delete('/admin/bouquet-capacity/overrides/{dailyBouquetCapacity}', [BouquetCapacityController::class, 'destroy'])->name('admin.bouquet-capacity.overrides.destroy');
     Route::resource('/admin/payment-methods', PaymentMethodController::class)
         ->except('show')
         ->names('admin.payment-methods');
