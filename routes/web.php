@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\FlowerController;
 use App\Http\Controllers\Admin\InventoryAdjustmentController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OccasionController;
+use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -41,6 +43,13 @@ Route::middleware(['auth', 'admin', 'verified'])->group(function () {
     Route::post('/admin/orders/{order}/start-processing', [OrderController::class, 'startProcessing'])->name('admin.orders.start-processing');
     Route::post('/admin/orders/{order}/ready-for-pickup', [OrderController::class, 'markReadyForPickup'])->name('admin.orders.ready-for-pickup');
     Route::post('/admin/orders/{order}/complete', [OrderController::class, 'complete'])->name('admin.orders.complete');
+    Route::resource('/admin/payment-methods', PaymentMethodController::class)
+        ->except('show')
+        ->names('admin.payment-methods');
+    Route::patch('/admin/payment-methods/{payment_method}/toggle-active', [PaymentMethodController::class, 'toggleActive'])
+        ->name('admin.payment-methods.toggle-active');
+    Route::get('/admin/payments', [PaymentController::class, 'index'])->name('admin.payments.index');
+    Route::get('/admin/payments/{payment}', [PaymentController::class, 'show'])->name('admin.payments.show');
     Route::resource('/admin/products', ProductController::class)
         ->except('show')
         ->names('admin.products');
