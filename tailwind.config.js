@@ -14,6 +14,7 @@ export default {
         extend: {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                display: ['Cormorant Garamond', 'Georgia', ...defaultTheme.fontFamily.serif],
             },
         },
     },

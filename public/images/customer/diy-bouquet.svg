@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 620" fill="none">
+  <defs>
+    <linearGradient id="canvas" x1="85" y1="31" x2="683" y2="611" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F7E7E1"/>
+      <stop offset="1" stop-color="#E9D5CB"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="274" y1="298" x2="492" y2="574" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF8ED"/>
+      <stop offset="1" stop-color="#D5B6A1"/>
+    </linearGradient>
+    <linearGradient id="petal" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#F9C2BC"/>
+      <stop offset="1" stop-color="#D87E8A"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#A8B59A"/>
+      <stop offset="1" stop-color="#617968"/>
+    </linearGradient>
+    <g id="flower">
+      <ellipse cy="-19" rx="8" ry="17" fill="url(#petal)"/>
+      <ellipse cy="-19" rx="8" ry="17" fill="url(#petal)" transform="rotate(45)"/>
+      <ellipse cy="-19" rx="8" ry="17" fill="url(#petal)" transform="rotate(90)"/>
+      <ellipse cy="-19" rx="8" ry="17" fill="url(#petal)" transform="rotate(135)"/>
+      <ellipse cy="-19" rx="8" ry="17" fill="url(#petal)" transform="rotate(180)"/>
+      <ellipse cy="-19" rx="8" ry="17" fill="url(#petal)" transform="rotate(225)"/>
+      <ellipse cy="-19" rx="8" ry="17" fill="url(#petal)" transform="rotate(270)"/>
+      <ellipse cy="-19" rx="8" ry="17" fill="url(#petal)" transform="rotate(315)"/>
+      <circle r="8" fill="#E4B66F"/>
+    </g>
+  </defs>
+  <rect width="760" height="620" rx="28" fill="url(#canvas)"/>
+  <circle cx="595" cy="145" r="115" fill="#FFFAF1" fill-opacity=".52"/>
+  <circle cx="162" cy="443" r="100" fill="#F5D6CF" fill-opacity=".45"/>
+  <path d="M383 352C357 258 292 187 237 130M384 352C392 240 429 155 478 91M384 352C375 222 365 149 359 79M385 351C448 257 523 211 582 180M383 352C319 272 254 246 189 249" stroke="#667D69" stroke-width="8" stroke-linecap="round"/>
+  <path d="M309 262C263 227 232 235 215 270 250 296 283 292 309 262ZM418 235C451 191 485 188 510 215 490 251 455 262 418 235ZM359 192C324 159 293 163 275 193 301 222 333 221 359 192ZM432 299C475 266 510 273 523 309 490 332 455 326 432 299ZM315 322C278 293 244 299 228 329 254 359 287 357 315 322Z" fill="url(#leaf)"/>
+  <path d="M308 260C277 252 245 255 216 270M419 235C452 219 484 214 508 216M359 192C329 183 303 183 276 194M433 299C464 287 496 286 522 307M315 322C285 313 256 316 230 329" stroke="#D3D7C8" stroke-width="3" stroke-linecap="round"/>
+  <use href="#flower" transform="translate(234 126) rotate(-8) scale(1.05)"/>
+  <use href="#flower" transform="translate(479 87) rotate(12) scale(1.12)"/>
+  <use href="#flower" transform="translate(357 75) scale(1.18)"/>
+  <use href="#flower" transform="translate(584 176) rotate(20) scale(.9)"/>
+  <use href="#flower" transform="translate(184 246) rotate(-18) scale(.92)"/>
+  <use href="#flower" transform="translate(284 190) rotate(12) scale(.72)"/>
+  <use href="#flower" transform="translate(516 214) rotate(-12) scale(.74)"/>
+  <path d="M287 334C318 346 349 351 385 351 421 351 451 345 480 334L438 540 385 580 330 540 287 334Z" fill="url(#paper)"/>
+  <path d="M287 334C323 354 353 361 385 361 417 361 448 354 480 334" stroke="#C9A996" stroke-width="4" stroke-linecap="round"/>
+  <path d="M330 540 385 580 438 540M385 361V575" stroke="#C8A48F" stroke-opacity=".62" stroke-width="3"/>
+  <path d="M363 453C337 426 321 427 308 445 328 463 346 465 363 453ZM409 435C432 415 451 416 464 435 449 455 429 458 409 435ZM382 489C408 469 427 473 434 495 416 507 399 507 382 489Z" fill="#C77C83"/>
+  <path d="M352 441C337 436 324 438 311 445M413 435C431 428 448 427 461 435M387 488C403 480 420 482 431 494" stroke="#F3D5CB" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M113 160C129 145 146 140 163 146M588 471C604 458 622 455 637 462M574 104C584 94 596 91 607 95" stroke="#B77B80" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+  <circle cx="138" cy="178" r="4" fill="#B77B80" fill-opacity=".58"/>
+  <circle cx="611" cy="490" r="4" fill="#B77B80" fill-opacity=".58"/>
+</svg>

@@ -10,12 +10,18 @@ use App\Http\Controllers\Admin\OccasionController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Customer\HomeController;
+use App\Http\Controllers\Customer\PageController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', HomeController::class)->name('customer.home');
+Route::get('/shop', [PageController::class, 'shop'])->name('customer.shop');
+Route::get('/products/{product}', [PageController::class, 'showProduct'])->name('customer.products.show');
+Route::get('/diy-bouquet', [PageController::class, 'diy'])->name('customer.diy');
+Route::get('/track-order', [PageController::class, 'track'])->name('customer.track');
+Route::get('/about-us', [PageController::class, 'about'])->name('customer.about');
+Route::get('/cart', [PageController::class, 'cart'])->name('customer.cart');
 
 Route::middleware(['auth', 'admin', 'verified'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
