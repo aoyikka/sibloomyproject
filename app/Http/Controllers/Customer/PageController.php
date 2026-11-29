@@ -15,57 +15,64 @@ class PageController extends Controller
 {
     public function shop(Request $request): View
     {
-        $filterType = null;
-        $filterName = null;
-        $occasionSlug = $request->query('occasion');
-        $categorySlug = $request->query('category');
-        $color = $request->query('color');
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'category' => ['nullable', 'string', 'max:255'],
+            'occasion' => ['nullable', 'string', 'max:255'],
+            'color' => ['nullable', 'string', 'in:'.implode(',', array_keys(Product::COLORS))],
+        ]);
+        $search = trim($filters['search'] ?? '');
+        $categories = $this->availableCategories();
+        $occasions = Occasion::active()
+            ->whereHas('products', fn (Builder $products) => $products->active())
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug']);
+        $availableColorKeys = Product::active()
+            ->get(['primary_color', 'secondary_colors'])
+            ->flatMap(fn (Product $product) => array_merge(
+                $product->primary_color === null ? [] : [$product->primary_color],
+                $product->secondary_colors ?? [],
+            ))
+            ->unique()
+            ->all();
+        $colors = collect(Product::COLORS)
+            ->filter(fn ($label, $color) => in_array($color, $availableColorKeys, true));
 
-        if (is_string($occasionSlug) && $occasionSlug !== '') {
-            $occasion = Occasion::active()
-                ->whereHas('products', fn (Builder $products) => $products->active())
-                ->where('slug', $occasionSlug)
-                ->first();
-
-            if ($occasion !== null) {
-                $filterType = 'Occasion';
-                $filterName = $occasion->name;
-            }
-        } elseif (is_string($categorySlug) && $categorySlug !== '') {
-            $category = Category::query()
-                ->whereHas('flowers', fn (Builder $flowers) => $flowers
+        $products = Product::active()
+            ->with([
+                'ingredients.flower.category',
+                'occasions' => fn (BelongsToMany $occasions) => $occasions
                     ->active()
-                    ->whereHas('productIngredients.product', fn (Builder $products) => $products->active()))
-                ->where('slug', $categorySlug)
-                ->first();
-
-            if ($category !== null) {
-                $filterType = 'Flower category';
-                $filterName = $category->name;
-            }
-        } elseif (is_string($color) && isset(Product::COLORS[$color])) {
-            $colorExists = Product::active()
+                    ->select('occasions.id', 'name', 'slug'),
+            ])
+            ->when($search !== '', fn (Builder $products) => $products->where('name', 'like', '%'.$search.'%'))
+            ->when($filters['category'] ?? null, fn (Builder $products, string $slug) => $products
+                ->whereHas('ingredients.flower.category', fn (Builder $category) => $category->where('slug', $slug)))
+            ->when($filters['occasion'] ?? null, fn (Builder $products, string $slug) => $products
+                ->whereHas('occasions', fn (Builder $occasion) => $occasion
+                    ->active()
+                    ->where('slug', $slug)))
+            ->when($filters['color'] ?? null, fn (Builder $products, string $color) => $products
                 ->where(function (Builder $products) use ($color): void {
                     $products->where('primary_color', $color)
                         ->orWhereJsonContains('secondary_colors', $color);
-                })
-                ->exists();
+                }))
+            ->orderBy('name')
+            ->paginate(12)
+            ->withQueryString();
 
-            if ($colorExists) {
-                $filterType = 'Color';
-                $filterName = Product::COLORS[$color];
-            }
-        }
-
-        return view('customer.shop-placeholder', compact('filterType', 'filterName'));
+        return view('customer.shop', compact('products', 'categories', 'occasions', 'colors', 'search', 'filters'));
     }
 
     public function showProduct(Product $product): View
     {
         abort_unless($product->is_active, 404);
-        $product->load(['occasions' => fn (BelongsToMany $occasions) => $occasions->active()]);
+        $product->load([
+            'ingredients.flower.category',
+            'occasions' => fn (BelongsToMany $occasions) => $occasions->active(),
+        ]);
 
-        return view('customer.product-placeholder', compact('product'));
+        return view('customer.product', compact('product'));
     }
 
     public function diy(): View
@@ -115,5 +122,15 @@ class PageController extends Controller
     private function placeholder(string $title, string $eyebrow, string $message, string $actionLabel, string $actionRoute): View
     {
         return view('customer.placeholder', compact('title', 'eyebrow', 'message', 'actionLabel', 'actionRoute'));
+    }
+
+    private function availableCategories()
+    {
+        return Category::query()
+            ->whereHas('flowers', fn (Builder $flowers) => $flowers
+                ->active()
+                ->whereHas('productIngredients.product', fn (Builder $products) => $products->active()))
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug']);
     }
 }
