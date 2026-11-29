@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Flower;
 use App\Models\Occasion;
 use App\Models\Product;
 use Illuminate\Contracts\View\View;
@@ -77,13 +78,22 @@ class PageController extends Controller
 
     public function diy(): View
     {
-        return $this->placeholder(
-            'Create Your Bouquet',
-            'Your flowers, your way.',
-            'Our bouquet builder is being prepared. Soon you’ll be able to bring your own color palette and flower choices together.',
-            'Explore ready-made bouquets',
-            'customer.shop',
-        );
+        $flowers = Flower::query()
+            ->active()
+            ->where('stock', '>', 0)
+            ->with('category:id,name')
+            ->orderBy('name')
+            ->get();
+
+        $builderFlowers = $flowers->map(fn (Flower $flower): array => [
+            'id' => $flower->id,
+            'name' => $flower->name,
+            'category' => $flower->category?->name ?? 'Flowers',
+            'pricePerStemCents' => (int) round((float) $flower->price_per_stem * 100),
+            'stock' => $flower->stock,
+        ])->values();
+
+        return view('customer.diy', compact('flowers', 'builderFlowers'));
     }
 
     public function track(): View
