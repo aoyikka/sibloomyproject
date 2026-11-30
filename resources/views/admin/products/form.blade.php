@@ -82,7 +82,9 @@
 
                     @if ($isEditing && $product->image)
                         <div class="mt-4 flex flex-wrap items-center gap-4">
-                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($product->image) }}" alt="Current image for {{ $product->name }}" class="h-28 w-28 rounded-2xl border border-rose-100 object-cover">
+                            <x-image-lightbox-trigger :src="asset('storage/'.$product->image)" :alt="'Current image for '.$product->name" class="rounded-2xl focus:outline-none focus:ring-4 focus:ring-rose-200">
+                                <img src="{{ asset('storage/'.$product->image) }}" alt="Current image for {{ $product->name }}" class="h-28 w-28 rounded-2xl border border-rose-100 object-cover">
+                            </x-image-lightbox-trigger>
                             <label class="inline-flex items-center gap-2 text-sm text-slate-600">
                                 <input type="checkbox" name="remove_image" value="1" @checked(old('remove_image')) class="rounded border-rose-200 text-rose-500 focus:ring-rose-300">
                                 Remove current image

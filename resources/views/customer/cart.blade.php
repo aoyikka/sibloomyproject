@@ -151,7 +151,12 @@
                             <span class="text-sm text-slate-500">Estimated total</span>
                             <span class="text-lg font-semibold text-rose-600">Rp {{ number_format($cartTotal, 0, ',', '.') }}</span>
                         </div>
-                        <p class="mt-3 text-xs leading-5 text-slate-400">Flower availability and prices are checked from the current catalog. Checkout is not available yet.</p>
+                        <p class="mt-3 text-xs leading-5 text-slate-400">Flower availability and prices are checked again when you place your order.</p>
+                        @if ($availabilityMessage)
+                            <button type="button" disabled class="mt-5 w-full cursor-not-allowed rounded-full bg-rose-200 px-5 py-3 text-sm font-semibold text-white" aria-disabled="true">Review cart items to continue</button>
+                        @else
+                            <a href="{{ route('customer.checkout') }}" class="mt-5 inline-flex w-full justify-center rounded-full bg-rose-400 px-5 py-3 text-sm font-semibold text-white transition hover:bg-rose-500 focus:outline-none focus:ring-4 focus:ring-rose-200">Proceed to checkout</a>
+                        @endif
                     </aside>
                 </div>
             @endif

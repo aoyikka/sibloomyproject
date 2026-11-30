@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Customer\CartController;
+use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\HomeController;
 use App\Http\Controllers\Customer\PageController;
 use App\Http\Controllers\ProfileController;
@@ -27,6 +28,11 @@ Route::post('/cart/products/{product}', [CartController::class, 'storeProduct'])
 Route::patch('/cart/products/{product}', [CartController::class, 'updateProduct'])->name('customer.cart.products.update');
 Route::post('/cart/diy', [CartController::class, 'storeDiy'])->name('customer.cart.diy.store');
 Route::delete('/cart/items/{itemKey}', [CartController::class, 'removeItem'])->name('customer.cart.items.destroy');
+Route::get('/checkout', [CheckoutController::class, 'create'])->name('customer.checkout');
+Route::post('/checkout', [CheckoutController::class, 'store'])->name('customer.checkout.store');
+Route::get('/checkout/success/{orderCode}', [CheckoutController::class, 'success'])->name('customer.checkout.success');
+Route::get('/payment-methods/{paymentMethod}/qris', [CheckoutController::class, 'downloadQris'])
+    ->name('customer.payment-methods.qris.download');
 
 Route::middleware(['auth', 'admin', 'verified'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');

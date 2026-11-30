@@ -87,6 +87,12 @@
                                     </div>
                                     <p class="whitespace-nowrap text-right font-semibold text-slate-700">{{ number_format((float) $item->subtotal, 2) }}</p>
                                 </div>
+                                @if ($item->customer_note)
+                                    <div class="mt-4 rounded-xl border border-rose-100 bg-[#fffaf8] px-4 py-3">
+                                        <p class="text-xs font-semibold uppercase tracking-wide text-rose-500">Customer note</p>
+                                        <p class="mt-1 whitespace-pre-line text-sm leading-6 text-slate-600">{{ $item->customer_note }}</p>
+                                    </div>
+                                @endif
                                 @if ($item->components->isNotEmpty())
                                     <div class="mt-4 rounded-xl bg-rose-50/50 px-4 py-3">
                                         <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Flower components</p>
@@ -146,10 +152,10 @@
                                 </div>
                                 <div>
                                     @if ($payment->proof_image)
-                                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($payment->proof_image) }}" target="_blank" rel="noopener noreferrer" class="block">
-                                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($payment->proof_image) }}" alt="Payment proof for {{ $order->order_code }}" class="max-h-72 w-full rounded-xl border border-rose-100 bg-rose-50 object-contain">
-                                            <span class="mt-2 inline-block text-xs font-medium text-rose-600 hover:underline">Open payment proof</span>
-                                        </a>
+                                        <x-image-lightbox-trigger :src="asset('storage/'.$payment->proof_image)" :alt="'Payment proof for '.$order->order_code" class="block w-full rounded-xl focus:outline-none focus:ring-4 focus:ring-rose-200">
+                                            <img src="{{ asset('storage/'.$payment->proof_image) }}" alt="Payment proof for {{ $order->order_code }}" class="max-h-72 w-full rounded-xl border border-rose-100 bg-rose-50 object-contain">
+                                            <span class="mt-2 inline-block text-xs font-medium text-rose-600 hover:underline">View payment proof</span>
+                                        </x-image-lightbox-trigger>
                                     @else
                                         <p class="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">No payment proof image was uploaded.</p>
                                     @endif

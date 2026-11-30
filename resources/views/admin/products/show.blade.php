@@ -18,7 +18,9 @@
     <div class="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
         <article class="overflow-hidden rounded-2xl border border-rose-100 bg-white shadow-sm shadow-rose-100/50">
             @if ($product->image)
-                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($product->image) }}" alt="{{ $product->name }}" class="h-64 w-full object-cover sm:h-80">
+                <x-image-lightbox-trigger :src="asset('storage/'.$product->image)" :alt="$product->name" class="block w-full focus:outline-none focus:ring-4 focus:ring-inset focus:ring-rose-200">
+                    <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}" class="h-64 w-full object-cover sm:h-80">
+                </x-image-lightbox-trigger>
             @else
                 <div class="flex h-56 items-center justify-center bg-gradient-to-br from-rose-50 to-white text-rose-300">
                     <svg aria-hidden="true" class="h-20 w-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">

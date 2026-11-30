@@ -164,5 +164,6 @@
                 </main>
             </div>
         </div>
+        @include('components.image-lightbox-modal')
     </body>
 </html>

@@ -185,5 +185,6 @@
                 </div>
             </footer>
         </div>
+        @include('components.image-lightbox-modal')
     </body>
 </html>

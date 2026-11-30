@@ -78,9 +78,9 @@
                     @error('qris_image')<p class="mt-2 text-sm text-rose-600">{{ $message }}</p>@enderror
                     @if ($isEditing && $paymentMethod->qris_image)
                         <div class="mt-4 flex flex-wrap items-center gap-4">
-                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($paymentMethod->qris_image) }}" target="_blank" rel="noopener noreferrer">
-                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($paymentMethod->qris_image) }}" alt="Current QRIS code" class="h-36 w-36 rounded-2xl border border-rose-100 bg-white object-contain p-2">
-                            </a>
+                            <x-image-lightbox-trigger :src="asset('storage/'.$paymentMethod->qris_image)" alt="Current QRIS code" class="rounded-2xl focus:outline-none focus:ring-4 focus:ring-rose-200">
+                                <img src="{{ asset('storage/'.$paymentMethod->qris_image) }}" alt="Current QRIS code" class="h-36 w-36 rounded-2xl border border-rose-100 bg-white object-contain p-2">
+                            </x-image-lightbox-trigger>
                             <label class="inline-flex items-center gap-2 text-sm text-slate-600">
                                 <input type="checkbox" name="remove_qris_image" value="1" @checked(old('remove_qris_image')) class="rounded border-rose-200 text-rose-500 focus:ring-rose-300">
                                 Remove current QRIS image

@@ -78,7 +78,9 @@
                                 <td class="px-5 py-4">
                                     <div class="flex items-center gap-3">
                                         @if ($product->image)
-                                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($product->image) }}" alt="" class="h-14 w-14 rounded-xl border border-rose-100 object-cover">
+                                            <x-image-lightbox-trigger :src="asset('storage/'.$product->image)" :alt="$product->name" class="shrink-0 rounded-xl focus:outline-none focus:ring-4 focus:ring-rose-200">
+                                                <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}" class="h-14 w-14 rounded-xl border border-rose-100 object-cover">
+                                            </x-image-lightbox-trigger>
                                         @else
                                             <span class="flex h-14 w-14 items-center justify-center rounded-xl bg-rose-50 text-rose-300">
                                                 <svg aria-hidden="true" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">

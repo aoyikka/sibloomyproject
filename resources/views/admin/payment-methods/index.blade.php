@@ -46,7 +46,9 @@
                                 <td class="px-5 py-4">
                                     <div class="flex items-center gap-3">
                                         @if ($method->type === \App\Models\PaymentMethod::TYPE_QRIS && $method->qris_image)
-                                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($method->qris_image) }}" alt="" class="h-14 w-14 rounded-xl border border-rose-100 object-cover">
+                                            <x-image-lightbox-trigger :src="asset('storage/'.$method->qris_image)" :alt="$method->display_name.' QRIS code'" class="shrink-0 rounded-xl focus:outline-none focus:ring-4 focus:ring-rose-200">
+                                                <img src="{{ asset('storage/'.$method->qris_image) }}" alt="" class="h-14 w-14 rounded-xl border border-rose-100 object-cover">
+                                            </x-image-lightbox-trigger>
                                         @else
                                             <span class="flex h-14 w-14 items-center justify-center rounded-xl bg-rose-50 text-rose-500">
                                                 @if ($method->type === \App\Models\PaymentMethod::TYPE_QRIS)
