@@ -118,17 +118,6 @@ class PageController extends Controller
         );
     }
 
-    public function cart(): View
-    {
-        return $this->placeholder(
-            'Your Cart',
-            'A lovely arrangement starts here.',
-            'Your cart will be ready when bouquet ordering is introduced.',
-            'Continue exploring',
-            'customer.shop',
-        );
-    }
-
     private function placeholder(string $title, string $eyebrow, string $message, string $actionLabel, string $actionRoute): View
     {
         return view('customer.placeholder', compact('title', 'eyebrow', 'message', 'actionLabel', 'actionRoute'));

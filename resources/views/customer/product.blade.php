@@ -103,18 +103,24 @@
                     @endif
                 </div>
 
-                <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end">
-                    <div class="w-32">
-                        <label for="quantity" class="mb-2 block text-xs font-semibold uppercase tracking-[0.13em] text-slate-500">Quantity</label>
-                        <input id="quantity" name="quantity" type="number" min="1" max="99" value="1" inputmode="numeric" aria-describedby="cart-coming-soon-note"
-                            class="block w-full rounded-xl border border-rose-100 px-4 py-3 text-center text-sm font-medium text-slate-700 outline-none focus:border-rose-300 focus:ring-4 focus:ring-rose-100">
+                <form method="POST" action="{{ route('customer.cart.products.store', $product) }}" class="mt-6">
+                    @csrf
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+                        <div class="w-32">
+                            <label for="quantity" class="mb-2 block text-xs font-semibold uppercase tracking-[0.13em] text-slate-500">Quantity</label>
+                            <input id="quantity" name="quantity" type="number" min="1" max="99" value="{{ old('quantity', 1) }}" inputmode="numeric" aria-describedby="cart-note"
+                                class="block w-full rounded-xl border border-rose-100 px-4 py-3 text-center text-sm font-medium text-slate-700 outline-none focus:border-rose-300 focus:ring-4 focus:ring-rose-100">
+                        </div>
+                        <button type="submit" aria-describedby="cart-note" class="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full bg-rose-400 px-6 py-3 text-sm font-semibold text-white transition hover:bg-rose-500 focus:outline-none focus:ring-4 focus:ring-rose-200">
+                            <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4h2l2.2 10.1a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 1.9-1.4L21 8H6.1"/><circle cx="10" cy="19" r="1.2"/><circle cx="17.5" cy="19" r="1.2"/></svg>
+                            Add to Cart
+                        </button>
                     </div>
-                    <button type="button" disabled aria-describedby="cart-coming-soon-note" class="inline-flex min-h-[46px] flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-full bg-rose-300 px-6 py-3 text-sm font-semibold text-white opacity-80" title="Cart functionality is coming soon">
-                        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4h2l2.2 10.1a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 1.9-1.4L21 8H6.1"/><circle cx="10" cy="19" r="1.2"/><circle cx="17.5" cy="19" r="1.2"/></svg>
-                        Add to Cart
-                    </button>
-                </div>
-                <p id="cart-coming-soon-note" class="mt-2 text-xs leading-5 text-slate-400">Cart and online ordering will be available in a future SIBLOOMY update.</p>
+                    @error('quantity')
+                        <p role="alert" class="mt-2 text-sm text-rose-600">{{ $message }}</p>
+                    @enderror
+                    <p id="cart-note" class="mt-2 text-xs leading-5 text-slate-400">Flower stock is checked again when you add this bouquet.</p>
+                </form>
             </div>
         </div>
     </section>

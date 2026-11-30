@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\OccasionController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\HomeController;
 use App\Http\Controllers\Customer\PageController;
 use App\Http\Controllers\ProfileController;
@@ -21,7 +22,11 @@ Route::get('/products/{product}', [PageController::class, 'showProduct'])->name(
 Route::get('/diy-bouquet', [PageController::class, 'diy'])->name('customer.diy');
 Route::get('/track-order', [PageController::class, 'track'])->name('customer.track');
 Route::get('/about-us', [PageController::class, 'about'])->name('customer.about');
-Route::get('/cart', [PageController::class, 'cart'])->name('customer.cart');
+Route::get('/cart', [CartController::class, 'index'])->name('customer.cart');
+Route::post('/cart/products/{product}', [CartController::class, 'storeProduct'])->name('customer.cart.products.store');
+Route::patch('/cart/products/{product}', [CartController::class, 'updateProduct'])->name('customer.cart.products.update');
+Route::post('/cart/diy', [CartController::class, 'storeDiy'])->name('customer.cart.diy.store');
+Route::delete('/cart/items/{itemKey}', [CartController::class, 'removeItem'])->name('customer.cart.items.destroy');
 
 Route::middleware(['auth', 'admin', 'verified'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');

@@ -21,8 +21,9 @@
         </div>
     </section>
 
-    <section class="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-10"
-        x-data="bouquetBuilder(@js($builderFlowers))">
+    <form method="POST" action="{{ route('customer.cart.diy.store') }}" class="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-10"
+        x-data="bouquetBuilder(@js($builderFlowers), @js(old('flowers', [])), @js(old('note', '')))">
+        @csrf
         <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
             <div>
                 <div class="mb-6">
@@ -101,8 +102,10 @@
                     <template x-if="selectedFlowers.length === 0">
                         <p class="py-2 text-sm leading-6 text-slate-500">Your bouquet is waiting to bloom. Add flowers to get started.</p>
                     </template>
-                    <template x-for="flower in selectedFlowers" x-bind:key="flower.id">
+                    <template x-for="(flower, index) in selectedFlowers" x-bind:key="flower.id">
                         <div class="flex items-start justify-between gap-3 py-2">
+                            <input type="hidden" x-bind:name="`flowers[${index}][flower_id]`" x-bind:value="flower.id">
+                            <input type="hidden" x-bind:name="`flowers[${index}][quantity]`" x-bind:value="flower.quantity">
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-medium text-slate-700" x-text="flower.name"></p>
                                 <p class="mt-0.5 text-xs text-slate-400"><span x-text="flower.quantity"></span> stems · <span x-text="formatPrice(flower.pricePerStemCents)"></span> each</p>
@@ -126,18 +129,21 @@
 
                 <div class="mt-5">
                     <label for="bouquet-note" class="block text-sm font-medium text-slate-700">A note for your bouquet <span class="font-normal text-slate-400">(optional)</span></label>
-                    <textarea id="bouquet-note" x-model="note" maxlength="300" rows="3"
+                    <textarea id="bouquet-note" name="note" x-model="note" maxlength="300" rows="3"
                         class="mt-2 block w-full resize-y rounded-xl border border-rose-100 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-rose-300 focus:ring-4 focus:ring-rose-100"
                         placeholder="Share a color preference or a little detail..."></textarea>
                     <p class="mt-1.5 text-right text-xs text-slate-400"><span x-text="note.length"></span>/300 characters</p>
                 </div>
 
-                <button type="button" disabled aria-describedby="cart-placeholder-note"
-                    class="mt-5 w-full cursor-not-allowed rounded-full bg-rose-300 px-5 py-3 text-sm font-semibold text-white opacity-70">
+                @if (isset($errors) && $errors->any())
+                    <p role="alert" class="mt-4 rounded-xl border border-rose-200 bg-white px-3 py-2 text-sm text-rose-700">{{ $errors->first() }}</p>
+                @endif
+                <button type="submit" x-bind:disabled="selectedFlowers.length === 0" aria-describedby="cart-placeholder-note"
+                    class="mt-5 w-full rounded-full bg-rose-400 px-5 py-3 text-sm font-semibold text-white transition hover:bg-rose-500 focus:outline-none focus:ring-4 focus:ring-rose-200 disabled:cursor-not-allowed disabled:bg-rose-300 disabled:opacity-70">
                     Add to Cart
                 </button>
-                <p id="cart-placeholder-note" class="mt-2 text-center text-xs leading-5 text-slate-400">Cart is not available yet. Your selection will not be saved.</p>
+                <p id="cart-placeholder-note" class="mt-2 text-center text-xs leading-5 text-slate-400">Your flower stock is checked again when you add this bouquet.</p>
             </aside>
         </div>
-    </section>
+    </form>
 @endsection

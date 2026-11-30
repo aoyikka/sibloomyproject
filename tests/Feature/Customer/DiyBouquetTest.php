@@ -28,7 +28,7 @@ class DiyBouquetTest extends TestCase
             ->assertSee('Bouquet summary')
             ->assertSee('300 characters')
             ->assertSee('Add to Cart')
-            ->assertSee('Cart is not available yet.');
+            ->assertSee('Your flower stock is checked again when you add this bouquet.');
     }
 
     public function test_diy_bouquet_hides_inactive_and_out_of_stock_flowers(): void

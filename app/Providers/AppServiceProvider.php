@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Category;
 use App\Models\Occasion;
 use App\Models\Product;
+use App\Services\Customer\CustomerCartService;
 use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\View;
@@ -48,8 +49,9 @@ class AppServiceProvider extends ServiceProvider
                 ->all();
             $colors = collect(Product::COLORS)
                 ->filter(fn ($label, $color) => in_array($color, $activeColors, true));
+            $cartItemCount = app(CustomerCartService::class)->itemCount();
 
-            $view->with(compact('categories', 'occasions', 'colors'));
+            $view->with(compact('categories', 'occasions', 'colors', 'cartItemCount'));
         });
     }
 }
