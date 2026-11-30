@@ -92,6 +92,7 @@ class CartController extends Controller
             'flowers.*.flower_id' => ['required', 'integer', 'distinct', 'exists:flowers,id'],
             'flowers.*.quantity' => ['required', 'integer', 'min:1', 'max:4294967295'],
             'note' => ['nullable', 'string', 'max:300'],
+            'edit_item_key' => ['nullable', 'string', 'max:100'],
         ]);
 
         $quantities = collect($validated['flowers'])
@@ -110,7 +111,16 @@ class CartController extends Controller
         }
 
         $items = $cart->storedItems();
-        $key = 'diy-'.Str::uuid();
+        $key = $validated['edit_item_key'] ?? null;
+        if ($key !== null) {
+            abort_unless(
+                isset($items[$key]) && is_array($items[$key]) && ($items[$key]['type'] ?? null) === 'diy',
+                404,
+            );
+        } else {
+            $key = 'diy-'.Str::uuid();
+        }
+
         $items[$key] = [
             'type' => 'diy',
             'flowers' => $quantities,
@@ -124,7 +134,12 @@ class CartController extends Controller
 
         $cart->saveItems($items);
 
-        return redirect()->route('customer.cart')->with('status', 'Your custom bouquet was added to the cart.');
+        return redirect()->route('customer.cart')->with(
+            'status',
+            isset($validated['edit_item_key'])
+                ? 'Your custom bouquet was updated.'
+                : 'Your custom bouquet was added to the cart.',
+        );
     }
 
     public function removeItem(string $itemKey, CustomerCartService $cart): RedirectResponse

@@ -58,6 +58,67 @@ class CartTest extends TestCase
             ->assertSee('Rp 32.000');
     }
 
+    public function test_diy_bouquet_can_be_edited_without_changing_its_cart_key(): void
+    {
+        $flower = $this->flower('Blush Rose', 12000, 10);
+        $itemKey = 'diy-'.Str::uuid();
+        $items = [
+            $itemKey => [
+                'type' => 'diy',
+                'flowers' => [$flower->id => 2],
+                'note' => 'Original note.',
+            ],
+        ];
+
+        $this->withSession(['customer_cart' => ['items' => $items]])
+            ->get(route('customer.diy', ['edit' => $itemKey]))
+            ->assertOk()
+            ->assertSee('Edit Your Bouquet')
+            ->assertSee('Update Cart')
+            ->assertSee('Original note.')
+            ->assertSee('name="edit_item_key" value="'.$itemKey.'"', false);
+
+        $response = $this->post(route('customer.cart.diy.store'), [
+            'edit_item_key' => $itemKey,
+            'flowers' => [
+                ['flower_id' => $flower->id, 'quantity' => 3],
+            ],
+            'note' => 'Updated note.',
+        ]);
+        $response->assertRedirect(route('customer.cart'))
+            ->assertSessionHas('customer_cart.items', function (array $storedItems) use ($itemKey, $flower): bool {
+                return array_keys($storedItems) === [$itemKey]
+                    && $storedItems[$itemKey]['flowers'] === [$flower->id => 3]
+                    && $storedItems[$itemKey]['note'] === 'Updated note.';
+            });
+
+    }
+
+    public function test_invalid_diy_edit_does_not_replace_the_existing_cart_item(): void
+    {
+        $flower = $this->flower('Limited Rose', 12000, 3);
+        $itemKey = 'diy-'.Str::uuid();
+        $original = [
+            $itemKey => [
+                'type' => 'diy',
+                'flowers' => [$flower->id => 2],
+                'note' => 'Keep as is.',
+            ],
+        ];
+
+        $response = $this->withSession(['customer_cart' => ['items' => $original]])
+            ->from(route('customer.diy', ['edit' => $itemKey]))
+            ->post(route('customer.cart.diy.store'), [
+                'edit_item_key' => $itemKey,
+                'flowers' => [
+                    ['flower_id' => $flower->id, 'quantity' => 4],
+                ],
+                'note' => 'This should not be saved.',
+            ]);
+        $response->assertSessionHasErrors('flowers')
+            ->assertSessionHas('customer_cart.items', $original);
+    }
+
     public function test_ready_made_quantity_can_be_updated(): void
     {
         [$product] = $this->bouquet('Rose Garden', 45000, 30, 3);

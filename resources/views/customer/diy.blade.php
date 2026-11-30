@@ -3,13 +3,19 @@
 @section('title', 'DIY Bouquet Builder')
 @section('meta_description', 'Create a personal bouquet with fresh flowers from SIBLOOMY.')
 
+@php
+    $editingItemKey = $editingItemKey ?? null;
+    $initialSelections = $initialSelections ?? [];
+    $initialNote = $initialNote ?? '';
+@endphp
+
 @section('content')
     <section class="relative isolate overflow-hidden bg-[#fffaf8]">
         <div aria-hidden="true" class="absolute -right-20 -top-24 -z-10 h-80 w-80 rounded-full bg-rose-100/70 blur-3xl"></div>
         <div aria-hidden="true" class="absolute -bottom-24 left-0 -z-10 h-72 w-72 rounded-full bg-amber-100/50 blur-3xl"></div>
         <div class="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20 lg:px-10">
             <p class="text-center text-[11px] font-semibold uppercase tracking-[0.22em] text-rose-500">A little creation, made yours</p>
-            <h1 class="mt-3 text-center font-display text-4xl font-medium text-slate-800 sm:text-5xl">Create Your Bouquet</h1>
+            <h1 class="mt-3 text-center font-display text-4xl font-medium text-slate-800 sm:text-5xl">{{ $editingItemKey ? 'Edit Your Bouquet' : 'Create Your Bouquet' }}</h1>
             <p class="mx-auto mt-4 max-w-2xl text-center text-sm leading-7 text-slate-600 sm:text-base">
                 Choose the flowers you love, then build an arrangement that feels like you. Your selection and estimated total update as you go.
             </p>
@@ -22,8 +28,11 @@
     </section>
 
     <form method="POST" action="{{ route('customer.cart.diy.store') }}" class="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-10"
-        x-data="bouquetBuilder(@js($builderFlowers), @js(old('flowers', [])), @js(old('note', '')))">
+        x-data="bouquetBuilder(@js($builderFlowers), @js(old('flowers', $initialSelections)), @js(old('note', $initialNote)))">
         @csrf
+        @if ($editingItemKey)
+            <input type="hidden" name="edit_item_key" value="{{ $editingItemKey }}">
+        @endif
         <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
             <div>
                 <div class="mb-6">
@@ -138,9 +147,9 @@
                 @if (isset($errors) && $errors->any())
                     <p role="alert" class="mt-4 rounded-xl border border-rose-200 bg-white px-3 py-2 text-sm text-rose-700">{{ $errors->first() }}</p>
                 @endif
-                <button type="submit" x-bind:disabled="selectedFlowers.length === 0" aria-describedby="cart-placeholder-note"
+                <button type="submit" @if (! $editingItemKey) x-bind:disabled="selectedFlowers.length === 0" @endif aria-describedby="cart-placeholder-note"
                     class="mt-5 w-full rounded-full bg-rose-400 px-5 py-3 text-sm font-semibold text-white transition hover:bg-rose-500 focus:outline-none focus:ring-4 focus:ring-rose-200 disabled:cursor-not-allowed disabled:bg-rose-300 disabled:opacity-70">
-                    Add to Cart
+                    {{ $editingItemKey ? 'Update Cart' : 'Add to Cart' }}
                 </button>
                 <p id="cart-placeholder-note" class="mt-2 text-center text-xs leading-5 text-slate-400">Your flower stock is checked again when you add this bouquet.</p>
             </aside>

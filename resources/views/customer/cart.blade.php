@@ -130,7 +130,8 @@
                                             @if ($item['message'])
                                                 <p role="alert" class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">{{ $item['message'] }}</p>
                                             @endif
-                                            <div class="mt-4 flex justify-end">
+                                            <div class="mt-4 flex flex-wrap items-center justify-end gap-4">
+                                                <a href="{{ route('customer.diy', ['edit' => $item['key']]) }}" class="text-xs font-medium text-rose-500 underline decoration-rose-200 underline-offset-2 transition hover:text-rose-700">Edit bouquet</a>
                                                 <form method="POST" action="{{ route('customer.cart.items.destroy', $item['key']) }}">
                                                     @csrf
                                                     @method('DELETE')

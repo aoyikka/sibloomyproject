@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Flower;
 use App\Models\Occasion;
 use App\Models\Product;
+use App\Services\Customer\CustomerCartService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -76,7 +77,7 @@ class PageController extends Controller
         return view('customer.product', compact('product'));
     }
 
-    public function diy(): View
+    public function diy(Request $request, CustomerCartService $cart): View
     {
         $flowers = Flower::query()
             ->active()
@@ -93,7 +94,34 @@ class PageController extends Controller
             'stock' => $flower->stock,
         ])->values();
 
-        return view('customer.diy', compact('flowers', 'builderFlowers'));
+        $editingItemKey = $request->query('edit');
+        $initialSelections = [];
+        $initialNote = '';
+
+        if ($editingItemKey !== null) {
+            abort_unless(is_string($editingItemKey), 404);
+
+            $item = $cart->storedItems()[$editingItemKey] ?? null;
+            abort_unless(is_array($item) && ($item['type'] ?? null) === 'diy', 404);
+
+            $storedFlowers = is_array($item['flowers'] ?? null) ? $item['flowers'] : [];
+            $initialSelections = collect($storedFlowers)
+                ->map(fn ($quantity, $flowerId): array => [
+                    'flower_id' => (int) $flowerId,
+                    'quantity' => (int) $quantity,
+                ])
+                ->values()
+                ->all();
+            $initialNote = is_string($item['note'] ?? null) ? $item['note'] : '';
+        }
+
+        return view('customer.diy', compact(
+            'flowers',
+            'builderFlowers',
+            'editingItemKey',
+            'initialSelections',
+            'initialNote',
+        ));
     }
 
     public function track(): View
