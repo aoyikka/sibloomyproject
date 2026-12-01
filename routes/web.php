@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\BouquetCapacityController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DiyAdditionalPricingController;
 use App\Http\Controllers\Admin\FlowerController;
 use App\Http\Controllers\Admin\InventoryAdjustmentController;
 use App\Http\Controllers\Admin\OrderController;
@@ -70,6 +71,12 @@ Route::middleware(['auth', 'admin', 'verified'])->group(function () {
     Route::get('/admin/bouquet-capacity/overrides/{dailyBouquetCapacity}/edit', [BouquetCapacityController::class, 'edit'])->name('admin.bouquet-capacity.overrides.edit');
     Route::put('/admin/bouquet-capacity/overrides/{dailyBouquetCapacity}', [BouquetCapacityController::class, 'update'])->name('admin.bouquet-capacity.overrides.update');
     Route::delete('/admin/bouquet-capacity/overrides/{dailyBouquetCapacity}', [BouquetCapacityController::class, 'destroy'])->name('admin.bouquet-capacity.overrides.destroy');
+    Route::get('/admin/diy-additional-pricing', [DiyAdditionalPricingController::class, 'index'])->name('admin.diy-additional-pricing.index');
+    Route::get('/admin/diy-additional-pricing/create', [DiyAdditionalPricingController::class, 'create'])->name('admin.diy-additional-pricing.create');
+    Route::post('/admin/diy-additional-pricing', [DiyAdditionalPricingController::class, 'store'])->name('admin.diy-additional-pricing.store');
+    Route::get('/admin/diy-additional-pricing/{tier}/edit', [DiyAdditionalPricingController::class, 'edit'])->name('admin.diy-additional-pricing.edit');
+    Route::put('/admin/diy-additional-pricing/{tier}', [DiyAdditionalPricingController::class, 'update'])->name('admin.diy-additional-pricing.update');
+    Route::delete('/admin/diy-additional-pricing/{tier}', [DiyAdditionalPricingController::class, 'destroy'])->name('admin.diy-additional-pricing.destroy');
     Route::resource('/admin/payment-methods', PaymentMethodController::class)
         ->except('show')
         ->names('admin.payment-methods');

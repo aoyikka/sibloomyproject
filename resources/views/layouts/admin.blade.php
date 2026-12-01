@@ -61,6 +61,7 @@
                             ['label' => 'Orders', 'route' => 'admin.orders.index', 'active' => 'admin.orders.*', 'icon' => 'M6 3h12l2 3v15H4V6zM8 10h8M8 14h8M8 18h5'],
                             ['label' => 'Payments', 'route' => 'admin.payments.index', 'active' => 'admin.payments.*', 'icon' => 'M3 6h18v13H3zM3 10h18M7 15h4'],
                             ['label' => 'Bouquet Capacity', 'route' => 'admin.bouquet-capacity.index', 'active' => 'admin.bouquet-capacity.*', 'icon' => 'M4 5h16v15H4zM8 3v4M16 3v4M4 9h16M8 13h3M8 16h6'],
+                            ['label' => 'DIY Additional Pricing', 'route' => 'admin.diy-additional-pricing.index', 'active' => 'admin.diy-additional-pricing.*', 'icon' => 'M12 3v18M5 8h14M7 16h10'],
                             ['label' => 'Inventory Adjustments', 'route' => 'admin.inventory-adjustments.index', 'active' => 'admin.inventory-adjustments.*', 'icon' => 'M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5'],
                         ];
                     @endphp

@@ -4,7 +4,7 @@ import Alpine from 'alpinejs';
 
 window.Alpine = Alpine;
 
-Alpine.data('bouquetBuilder', (flowers, oldSelections = [], oldNote = '') => {
+Alpine.data('bouquetBuilder', (flowers, oldSelections = [], oldNote = '', pricingTiers = []) => {
     const quantities = {};
 
     if (Array.isArray(oldSelections)) {
@@ -24,6 +24,7 @@ Alpine.data('bouquetBuilder', (flowers, oldSelections = [], oldNote = '') => {
 
     return {
         flowers,
+        pricingTiers,
         quantities,
         note: typeof oldNote === 'string' ? oldNote : '',
 
@@ -43,6 +44,34 @@ Alpine.data('bouquetBuilder', (flowers, oldSelections = [], oldNote = '') => {
 
         get totalCents() {
             return this.selectedFlowers.reduce((total, flower) => total + flower.subtotalCents, 0);
+        },
+
+        get additionalFeeCents() {
+            if (this.totalStems < 1) {
+                return null;
+            }
+
+            const tier = this.pricingTiers.find((item) => this.totalStems <= item.maximumStemCount);
+
+            return tier ? tier.feeCents : null;
+        },
+
+        get estimatedTotalCents() {
+            return this.totalCents + (this.additionalFeeCents ?? 0);
+        },
+
+        get pricingMessage() {
+            if (this.selectedFlowers.length === 0 || this.additionalFeeCents !== null) {
+                return '';
+            }
+
+            if (this.pricingTiers.length === 0) {
+                return 'DIY additional pricing has not been configured yet. Please contact us before adding this bouquet.';
+            }
+
+            const maximum = this.pricingTiers[this.pricingTiers.length - 1].maximumStemCount;
+
+            return `This selection exceeds the largest configured tier of ${maximum} stems. Please reduce the quantity or contact us.`;
         },
 
         quantityFor(flower) {

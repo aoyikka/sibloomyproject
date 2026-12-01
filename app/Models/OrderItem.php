@@ -21,6 +21,7 @@ class OrderItem extends Model
         'quantity',
         'unit_price',
         'subtotal',
+        'diy_additional_fee',
         'customer_note',
     ];
 
@@ -30,6 +31,7 @@ class OrderItem extends Model
             'quantity' => 'integer',
             'unit_price' => 'decimal:2',
             'subtotal' => 'decimal:2',
+            'diy_additional_fee' => 'decimal:2',
         ];
     }
 

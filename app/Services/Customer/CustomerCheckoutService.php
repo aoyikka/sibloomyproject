@@ -20,6 +20,10 @@ class CustomerCheckoutService
     private const MAX_ORDER_TOTAL_CENTS = 999999999999;
     private const MAX_FLOWER_STOCK = 4294967295;
 
+    public function __construct(private readonly DiyAdditionalPricingService $diyPricing)
+    {
+    }
+
     public function placeOrder(array $checkoutData, array $cartItems, string $paymentProofPath): Order
     {
         return DB::transaction(function () use ($checkoutData, $cartItems, $paymentProofPath): Order {
@@ -87,6 +91,7 @@ class CustomerCheckoutService
                     'quantity' => $line['quantity'],
                     'unit_price' => $this->formatCents($line['unit_price_cents']),
                     'subtotal' => $this->formatCents($line['subtotal_cents']),
+                    'diy_additional_fee' => $this->formatCents($line['diy_additional_fee_cents']),
                     'customer_note' => $line['customer_note'],
                 ]);
                 $orderItem->components()->createMany($line['components']);
@@ -209,6 +214,7 @@ class CustomerCheckoutService
                     'quantity' => $quantity,
                     'unit_price_cents' => $unitPriceCents,
                     'subtotal_cents' => $subtotalCents,
+                    'diy_additional_fee_cents' => 0,
                     'customer_note' => null,
                     'components' => $components,
                 ];
@@ -232,6 +238,7 @@ class CustomerCheckoutService
                     'quantity' => $quantity,
                     'unit_price_cents' => $unitPriceCents,
                     'subtotal_cents' => $subtotalCents,
+                    'diy_additional_fee_cents' => 0,
                     'customer_note' => null,
                     'components' => [[
                         'flower_id' => $flower->getKey(),
@@ -263,13 +270,22 @@ class CustomerCheckoutService
                 ];
             }
 
+            $stemCount = array_sum(array_map('intval', $item['flowers']));
+            $pricingTier = $this->diyPricing->tierForStemCount($stemCount);
+            if ($pricingTier === null) {
+                $this->fail('cart', 'No configured DIY additional pricing tier covers a bouquet in your cart. Please edit it or contact us.');
+            }
+
+            $additionalFeeCents = $this->priceToCents($pricingTier->additional_fee);
+            $subtotalCents = $this->addCents($unitPriceCents, $additionalFeeCents);
             $lines[] = [
                 'item_type' => OrderItem::TYPE_DIY,
                 'product_id' => null,
                 'item_name' => 'DIY bouquet',
                 'quantity' => 1,
-                'unit_price_cents' => $unitPriceCents,
-                'subtotal_cents' => $unitPriceCents,
+                'unit_price_cents' => $subtotalCents,
+                'subtotal_cents' => $subtotalCents,
+                'diy_additional_fee_cents' => $additionalFeeCents,
                 'customer_note' => $item['note'] ?? null,
                 'components' => $components,
             ];

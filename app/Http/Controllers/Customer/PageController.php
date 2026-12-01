@@ -8,6 +8,7 @@ use App\Models\Flower;
 use App\Models\Occasion;
 use App\Models\Product;
 use App\Services\Customer\CustomerCartService;
+use App\Services\Customer\DiyAdditionalPricingService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -77,7 +78,11 @@ class PageController extends Controller
         return view('customer.product', compact('product'));
     }
 
-    public function diy(Request $request, CustomerCartService $cart): View
+    public function diy(
+        Request $request,
+        CustomerCartService $cart,
+        DiyAdditionalPricingService $diyPricing,
+    ): View
     {
         $flowers = Flower::query()
             ->active()
@@ -119,7 +124,7 @@ class PageController extends Controller
             'editingItemKey',
             'initialSelections',
             'initialNote',
-        ));
+        ))->with('pricingTiers', $diyPricing->builderTiers());
     }
 
     public function track(): View

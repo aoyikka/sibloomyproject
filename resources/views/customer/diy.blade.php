@@ -7,6 +7,7 @@
     $editingItemKey = $editingItemKey ?? null;
     $initialSelections = $initialSelections ?? [];
     $initialNote = $initialNote ?? '';
+    $pricingTiers = $pricingTiers ?? [];
 @endphp
 
 @section('content')
@@ -28,7 +29,7 @@
     </section>
 
     <form method="POST" action="{{ route('customer.cart.diy.store') }}" class="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-10"
-        x-data="bouquetBuilder(@js($builderFlowers), @js(old('flowers', $initialSelections)), @js(old('note', $initialNote)))">
+        x-data="bouquetBuilder(@js($builderFlowers), @js(old('flowers', $initialSelections)), @js(old('note', $initialNote)), @js($pricingTiers))">
         @csrf
         @if ($editingItemKey)
             <input type="hidden" name="edit_item_key" value="{{ $editingItemKey }}">
@@ -134,10 +135,21 @@
                     <span class="text-slate-500">Total stems</span>
                     <span class="font-semibold text-slate-700" x-text="totalStems"></span>
                 </div>
+                <div class="space-y-2 border-t border-rose-100 py-4 text-sm">
+                    <div class="flex justify-between gap-3">
+                        <span class="text-slate-500">Flower subtotal</span>
+                        <span class="font-medium text-slate-700" x-text="formatPrice(totalCents)"></span>
+                    </div>
+                    <div class="flex justify-between gap-3">
+                        <span class="text-slate-500">DIY additional service fee</span>
+                        <span class="font-medium text-slate-700" x-text="additionalFeeCents === null ? (totalStems === 0 ? '—' : 'Not configured') : formatPrice(additionalFeeCents)"></span>
+                    </div>
+                </div>
                 <div class="flex items-baseline justify-between border-t border-rose-100 pt-4">
                     <span class="text-sm font-medium text-slate-600">Estimated total</span>
-                    <span class="text-lg font-semibold text-rose-600" x-text="formatPrice(totalCents)"></span>
+                    <span class="text-lg font-semibold text-rose-600" x-text="formatPrice(estimatedTotalCents)"></span>
                 </div>
+                <p x-cloak x-show="pricingMessage" role="alert" class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800" x-text="pricingMessage"></p>
 
                 <div class="mt-5">
                     <label for="bouquet-note" class="block text-sm font-medium text-slate-700">A note for your bouquet <span class="font-normal text-slate-400">(optional)</span></label>
@@ -150,7 +162,7 @@
                 @if (isset($errors) && $errors->any())
                     <p role="alert" class="mt-4 rounded-xl border border-rose-200 bg-white px-3 py-2 text-sm text-rose-700">{{ $errors->first() }}</p>
                 @endif
-                <button type="submit" @if (! $editingItemKey) x-bind:disabled="selectedFlowers.length === 0" @endif aria-describedby="cart-placeholder-note"
+                <button type="submit" x-bind:disabled="selectedFlowers.length === 0 || additionalFeeCents === null" aria-describedby="cart-placeholder-note"
                     class="mt-5 w-full rounded-full bg-rose-400 px-5 py-3 text-sm font-semibold text-white transition hover:bg-rose-500 focus:outline-none focus:ring-4 focus:ring-rose-200 disabled:cursor-not-allowed disabled:bg-rose-300 disabled:opacity-70">
                     {{ $editingItemKey ? 'Update Cart' : 'Add to Cart' }}
                 </button>

@@ -12,6 +12,10 @@ class CustomerCartService
 
     public const MAX_PRODUCT_QUANTITY = 99;
 
+    public function __construct(private readonly DiyAdditionalPricingService $diyPricing)
+    {
+    }
+
     public function storedItems(): array
     {
         $items = session(self::SESSION_KEY, []);
@@ -171,6 +175,7 @@ class CustomerCartService
                     return 'A DIY bouquet in your cart has no flowers selected. Remove it before changing your cart.';
                 }
 
+                $stemCount = 0;
                 foreach ($selectedFlowers as $flowerId => $quantity) {
                     $flower = $flowers->get((int) $flowerId);
                     $quantity = (int) $quantity;
@@ -182,6 +187,12 @@ class CustomerCartService
                     if ($quantity < 1 || $quantity > 4294967295) {
                         return 'A DIY bouquet in your cart has an invalid flower quantity. Remove it before changing your cart.';
                     }
+
+                    $stemCount += $quantity;
+                }
+
+                if ($this->diyPricing->feeCentsForStemCount($stemCount) === null) {
+                    return 'A DIY bouquet in your cart exceeds the configured pricing tiers. Edit it after suitable DIY pricing has been configured.';
                 }
             } elseif (($item['type'] ?? null) === 'flower_stem') {
                 $flower = $flowers->get((int) ($item['flower_id'] ?? 0));
@@ -314,10 +325,12 @@ class CustomerCartService
             $selectedFlowers = [];
             $subtotal = 0.0;
             $hasPricesForAll = $quantities !== [];
+            $stemCount = 0;
 
             foreach ($quantities as $flowerId => $quantity) {
                 $flower = $diyFlowers->get((int) $flowerId);
                 $quantity = max(0, (int) $quantity);
+                $stemCount += $quantity;
 
                 if (! $flower) {
                     $hasPricesForAll = false;
@@ -343,15 +356,29 @@ class CustomerCartService
             }
 
             $message = $this->diyAvailabilityMessage($diyFlowers, $quantities);
+            $additionalFeeCents = $hasPricesForAll
+                ? $this->diyPricing->feeCentsForStemCount($stemCount)
+                : null;
+            if ($message === null && $additionalFeeCents === null) {
+                $message = 'No DIY additional pricing tier covers this bouquet size. Please review the configuration before continuing.';
+            }
+            $additionalFee = $additionalFeeCents === null ? null : $additionalFeeCents / 100;
+            $flowerSubtotal = $hasPricesForAll ? round($subtotal, 2) : null;
+            $itemSubtotal = $flowerSubtotal === null || $additionalFee === null
+                ? null
+                : round($flowerSubtotal + $additionalFee, 2);
             $displayItems[] = [
                 'key' => (string) $key,
                 'type' => 'diy',
                 'name' => 'DIY bouquet',
                 'note' => is_string($item['note'] ?? null) ? $item['note'] : null,
                 'flowers' => $selectedFlowers,
+                'total_stems' => $stemCount,
                 'quantity' => 1,
-                'unit_price' => $hasPricesForAll ? round($subtotal, 2) : null,
-                'subtotal' => $hasPricesForAll ? round($subtotal, 2) : null,
+                'flower_subtotal' => $flowerSubtotal,
+                'additional_fee' => $additionalFee,
+                'unit_price' => $itemSubtotal,
+                'subtotal' => $itemSubtotal,
                 'available' => $message === null,
                 'message' => $message,
             ];

@@ -146,6 +146,16 @@
                                                     </li>
                                                 @endforeach
                                             </ul>
+                                            <div class="mt-3 space-y-1 border-t border-rose-50 pt-3 text-sm">
+                                                <p class="flex justify-between gap-3 text-slate-500">
+                                                    <span>Flower subtotal</span>
+                                                    <span>{{ $item['flower_subtotal'] === null ? 'Price unavailable' : 'Rp '.number_format($item['flower_subtotal'], 0, ',', '.') }}</span>
+                                                </p>
+                                                <p class="flex justify-between gap-3 text-slate-500">
+                                                    <span>DIY additional service fee</span>
+                                                    <span>{{ $item['additional_fee'] === null ? 'Not configured' : 'Rp '.number_format($item['additional_fee'], 0, ',', '.') }}</span>
+                                                </p>
+                                            </div>
                                             @if ($item['note'])
                                                 <p class="mt-3 rounded-lg bg-[#fffaf8] px-3 py-2 text-xs leading-5 text-slate-500"><span class="font-semibold text-slate-600">Your note:</span> {{ $item['note'] }}</p>
                                             @endif

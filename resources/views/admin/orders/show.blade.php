@@ -84,6 +84,10 @@
                                         <span class="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-medium text-rose-600">{{ $typeLabel }}</span>
                                         <h3 class="mt-2 font-semibold text-slate-800">{{ $item->item_name }}</h3>
                                         <p class="mt-1 text-sm text-slate-500">Qty {{ number_format($item->quantity) }} × {{ number_format((float) $item->unit_price, 2) }}</p>
+                                        @if ($item->item_type === 'diy')
+                                            <p class="mt-1 text-xs text-slate-500">Flower subtotal {{ number_format((float) $item->unit_price - (float) $item->diy_additional_fee, 2) }}</p>
+                                            <p class="mt-1 text-xs text-slate-500">DIY additional service fee {{ number_format((float) $item->diy_additional_fee, 2) }}</p>
+                                        @endif
                                     </div>
                                     <p class="whitespace-nowrap text-right font-semibold text-slate-700">{{ number_format((float) $item->subtotal, 2) }}</p>
                                 </div>

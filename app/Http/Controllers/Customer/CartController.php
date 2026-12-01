@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Flower;
 use App\Models\Product;
 use App\Services\Customer\CustomerCartService;
+use App\Services\Customer\DiyAdditionalPricingService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -143,7 +144,11 @@ class CartController extends Controller
         return redirect()->route('customer.cart')->with('status', 'Flower stem quantity updated.');
     }
 
-    public function storeDiy(Request $request, CustomerCartService $cart): RedirectResponse
+    public function storeDiy(
+        Request $request,
+        CustomerCartService $cart,
+        DiyAdditionalPricingService $diyPricing,
+    ): RedirectResponse
     {
         $validated = $request->validate([
             'flowers' => ['required', 'array', 'min:1'],
@@ -168,6 +173,13 @@ class CartController extends Controller
             return back()->withErrors(['flowers' => $availabilityMessage])->withInput();
         }
 
+        $pricingTier = $diyPricing->tierForStemCount(array_sum($quantities));
+        if ($pricingTier === null) {
+            return back()
+                ->withErrors(['flowers' => 'This bouquet size is above the configured DIY pricing tiers. Please choose fewer stems or contact us.'])
+                ->withInput();
+        }
+
         $items = $cart->storedItems();
         $key = $validated['edit_item_key'] ?? null;
         if ($key !== null) {
@@ -183,6 +195,7 @@ class CartController extends Controller
             'type' => 'diy',
             'flowers' => $quantities,
             'note' => $validated['note'] ?? null,
+            'additional_fee' => $pricingTier->additional_fee,
         ];
 
         $availabilityMessage = $cart->cartAvailabilityMessage($items);
