@@ -38,7 +38,7 @@
                 <div class="mb-6">
                     <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-rose-500">The flower bar</p>
                     <h2 class="mt-2 font-display text-3xl font-medium text-slate-800">Choose your stems</h2>
-                    <p class="mt-2 text-sm text-slate-500">Quantities are limited to the currently available stock.</p>
+                    <p class="mt-2 text-sm text-slate-500">Choose the flowers and quantities for your custom arrangement.</p>
                 </div>
 
                 @if ($flowers->isEmpty())
@@ -74,28 +74,31 @@
                                     <div class="mt-3 flex items-center justify-between gap-2">
                                         <div>
                                             <p class="text-sm font-semibold text-slate-800">Rp {{ number_format((float) $flower->price_per_stem, 0, ',', '.') }} <span class="font-normal text-slate-400">/ stem</span></p>
-                                            <p class="mt-1 text-xs text-slate-400">{{ number_format($flower->stock) }} available</p>
                                         </div>
                                         <div class="flex items-center gap-2" x-cloak>
                                             <template x-if="quantityFor({ id: {{ $flower->id }} }) === 0">
-                                                <button type="button" x-on:click="changeQuantity({ id: {{ $flower->id }}, stock: {{ $flower->stock }} }, 1)"
+                                                <button type="button" x-on:click="changeQuantity({ id: {{ $flower->id }} }, 1)"
                                                     class="rounded-full border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
                                                     aria-label="Add {{ $flower->name }}">Add</button>
                                             </template>
                                             <template x-if="quantityFor({ id: {{ $flower->id }} }) > 0">
                                                 <div class="flex items-center gap-2">
-                                                    <button type="button" x-on:click="changeQuantity({ id: {{ $flower->id }}, stock: {{ $flower->stock }} }, -1)"
+                                                    <button type="button" x-on:click="changeQuantity({ id: {{ $flower->id }} }, -1)"
                                                         class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-rose-200 text-rose-600 transition hover:bg-rose-50"
                                                         aria-label="Remove one {{ $flower->name }}">−</button>
                                                     <span class="min-w-5 text-center text-sm font-semibold text-slate-700" x-text="quantityFor({ id: {{ $flower->id }} })"></span>
-                                                    <button type="button" x-on:click="changeQuantity({ id: {{ $flower->id }}, stock: {{ $flower->stock }} }, 1)"
+                                                    <button type="button" x-on:click="changeQuantity({ id: {{ $flower->id }} }, 1)"
                                                         class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-rose-200 text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40"
-                                                        x-bind:disabled="quantityFor({ id: {{ $flower->id }} }) >= {{ $flower->stock }}"
                                                         aria-label="Add one {{ $flower->name }}">+</button>
                                                 </div>
                                             </template>
                                         </div>
                                     </div>
+                                    <button type="submit" name="quantity" value="1" formmethod="POST"
+                                        formaction="{{ route('customer.cart.flowers.store', $flower) }}"
+                                        class="mt-4 w-full rounded-full border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50">
+                                        Add 1 stem to cart
+                                    </button>
                                 </div>
                             </article>
                         @endforeach
@@ -151,7 +154,7 @@
                     class="mt-5 w-full rounded-full bg-rose-400 px-5 py-3 text-sm font-semibold text-white transition hover:bg-rose-500 focus:outline-none focus:ring-4 focus:ring-rose-200 disabled:cursor-not-allowed disabled:bg-rose-300 disabled:opacity-70">
                     {{ $editingItemKey ? 'Update Cart' : 'Add to Cart' }}
                 </button>
-                <p id="cart-placeholder-note" class="mt-2 text-center text-xs leading-5 text-slate-400">Your flower stock is checked again when you add this bouquet.</p>
+                <p id="cart-placeholder-note" class="mt-2 text-center text-xs leading-5 text-slate-400">Flower availability is confirmed when order processing begins.</p>
             </aside>
         </div>
     </form>

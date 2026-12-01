@@ -81,7 +81,6 @@ class PageController extends Controller
     {
         $flowers = Flower::query()
             ->active()
-            ->where('stock', '>', 0)
             ->with('category:id,name')
             ->orderBy('name')
             ->get();
@@ -91,7 +90,6 @@ class PageController extends Controller
             'name' => $flower->name,
             'category' => $flower->category?->name ?? 'Flowers',
             'pricePerStemCents' => (int) round((float) $flower->price_per_stem * 100),
-            'stock' => $flower->stock,
         ])->values();
 
         $editingItemKey = $request->query('edit');

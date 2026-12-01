@@ -41,6 +41,10 @@ class CustomerCartService
                 return max(0, (int) ($item['quantity'] ?? 0));
             }
 
+            if (($item['type'] ?? null) === 'flower_stem') {
+                return max(0, (int) ($item['quantity'] ?? 0));
+            }
+
             return ($item['type'] ?? null) === 'diy' ? 1 : 0;
         });
     }
@@ -53,18 +57,14 @@ class CustomerCartService
             return 0;
         }
 
-        $maximum = self::MAX_PRODUCT_QUANTITY;
-
         foreach ($product->ingredients as $ingredient) {
             $flower = $ingredient->flower;
             if (! $flower || ! $flower->is_active || $ingredient->stems_required < 1) {
                 return 0;
             }
-
-            $maximum = min($maximum, intdiv($flower->stock, $ingredient->stems_required));
         }
 
-        return max(0, $maximum);
+        return self::MAX_PRODUCT_QUANTITY;
     }
 
     public function readyMadeAvailabilityMessage(Product $product, int $quantity): ?string
@@ -77,13 +77,8 @@ class CustomerCartService
             return 'Choose at least one bouquet.';
         }
 
-        $maximum = $this->maximumReadyMadeQuantity($product);
-        if ($maximum === 0) {
-            return 'This bouquet is temporarily unavailable because its flower composition is out of stock.';
-        }
-
-        if ($quantity > $maximum) {
-            return "Only {$maximum} of this bouquet can currently be made with available flower stock.";
+        if ($this->maximumReadyMadeQuantity($product) === 0) {
+            return 'This bouquet is temporarily unavailable because its flower composition is incomplete or inactive.';
         }
 
         return null;
@@ -101,12 +96,8 @@ class CustomerCartService
                 return 'One of the selected flowers is no longer available. Please refresh the DIY Bouquet page and try again.';
             }
 
-            if ($quantity < 1) {
-                return 'Flower quantities must be at least one stem.';
-            }
-
-            if ($quantity > $flower->stock) {
-                return "Only {$flower->stock} stems of {$flower->name} are currently available.";
+            if ($quantity < 1 || $quantity > 4294967295) {
+                return 'A selected flower quantity is outside the supported range.';
             }
         }
 
@@ -141,6 +132,8 @@ class CustomerCartService
                 }
             } elseif (($item['type'] ?? null) === 'diy' && is_array($item['flowers'] ?? null)) {
                 $flowerIds = $flowerIds->merge(array_keys($item['flowers']));
+            } elseif (($item['type'] ?? null) === 'flower_stem') {
+                $flowerIds->push($item['flower_id'] ?? null);
             }
         }
 
@@ -148,8 +141,6 @@ class CustomerCartService
             ->whereIn('id', $flowerIds->filter(fn ($id) => is_numeric($id) && (int) $id > 0)->unique())
             ->get()
             ->keyBy('id');
-        $requiredByFlower = [];
-
         foreach ($items as $item) {
             if (! is_array($item)) {
                 continue;
@@ -164,7 +155,7 @@ class CustomerCartService
                     return 'A ready-made bouquet in your cart is no longer available. Remove it before changing your cart.';
                 }
 
-                if ($quantity < 1 || $product->ingredients->isEmpty()) {
+                if ($quantity < 1 || $quantity > self::MAX_PRODUCT_QUANTITY || $product->ingredients->isEmpty()) {
                     return 'A ready-made bouquet in your cart has an invalid or unavailable composition. Remove it before changing your cart.';
                 }
 
@@ -173,9 +164,6 @@ class CustomerCartService
                     if (! $flower || ! $flower->is_active || $ingredient->stems_required < 1) {
                         return 'A flower in a ready-made bouquet is no longer available. Remove that bouquet before changing your cart.';
                     }
-
-                    $requiredByFlower[$flower->id] = ($requiredByFlower[$flower->id] ?? 0)
-                        + ($quantity * $ingredient->stems_required);
                 }
             } elseif (($item['type'] ?? null) === 'diy') {
                 $selectedFlowers = $item['flowers'] ?? null;
@@ -191,19 +179,21 @@ class CustomerCartService
                         return 'A flower in a DIY bouquet is no longer available. Remove that bouquet before changing your cart.';
                     }
 
-                    if ($quantity < 1) {
+                    if ($quantity < 1 || $quantity > 4294967295) {
                         return 'A DIY bouquet in your cart has an invalid flower quantity. Remove it before changing your cart.';
                     }
-
-                    $requiredByFlower[$flower->id] = ($requiredByFlower[$flower->id] ?? 0) + $quantity;
                 }
-            }
-        }
+            } elseif (($item['type'] ?? null) === 'flower_stem') {
+                $flower = $flowers->get((int) ($item['flower_id'] ?? 0));
+                $quantity = (int) ($item['quantity'] ?? 0);
 
-        foreach ($requiredByFlower as $flowerId => $required) {
-            $flower = $flowers->get($flowerId);
-            if ($required > $flower->stock) {
-                return "Your cart needs {$required} stems of {$flower->name}, but only {$flower->stock} are available. Update or remove an item.";
+                if (! $flower || ! $flower->is_active) {
+                    return 'An individual flower in your cart is no longer available. Remove it before changing your cart.';
+                }
+
+                if ($quantity < 1 || $quantity > 4294967295) {
+                    return 'An individual flower in your cart has an invalid quantity. Remove it before changing your cart.';
+                }
             }
         }
 
@@ -228,8 +218,14 @@ class CustomerCartService
         $flowerIds = collect();
 
         foreach ($storedItems as $item) {
-            if (is_array($item) && ($item['type'] ?? null) === 'diy' && is_array($item['flowers'] ?? null)) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            if (($item['type'] ?? null) === 'diy' && is_array($item['flowers'] ?? null)) {
                 $flowerIds = $flowerIds->merge(array_keys($item['flowers']));
+            } elseif (($item['type'] ?? null) === 'flower_stem') {
+                $flowerIds->push($item['flower_id'] ?? null);
             }
         }
 
@@ -280,6 +276,30 @@ class CustomerCartService
                     'subtotal' => round($unitPrice * $quantity, 2),
                     'available' => $message === null,
                     'max_quantity' => $this->maximumReadyMadeQuantity($product),
+                    'message' => $message,
+                ];
+
+                continue;
+            }
+
+            if (($item['type'] ?? null) === 'flower_stem') {
+                $flowerId = (int) ($item['flower_id'] ?? 0);
+                $flower = $diyFlowers->get($flowerId);
+                $quantity = max(0, (int) ($item['quantity'] ?? 0));
+                $unitPrice = $flower ? (float) $flower->price_per_stem : null;
+                $message = ! $flower
+                    ? 'This flower is no longer in the inventory. Remove it from your cart.'
+                    : (! $flower->is_active ? 'This flower is no longer available. Remove it from your cart.' : null);
+
+                $displayItems[] = [
+                    'key' => (string) $key,
+                    'type' => 'flower_stem',
+                    'flower_id' => $flowerId,
+                    'name' => $flower?->name ?? 'Unavailable flower',
+                    'quantity' => $quantity,
+                    'unit_price' => $unitPrice,
+                    'subtotal' => $unitPrice === null ? null : round($unitPrice * $quantity, 2),
+                    'available' => $message === null,
                     'message' => $message,
                 ];
 

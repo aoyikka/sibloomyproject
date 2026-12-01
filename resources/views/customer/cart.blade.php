@@ -63,7 +63,7 @@
                                     <div class="min-w-0 flex-1">
                                         <div class="flex flex-wrap items-start justify-between gap-3">
                                             <div>
-                                                <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-rose-400">{{ $item['type'] === 'ready_made' ? 'Ready-made bouquet' : 'Custom bouquet' }}</p>
+                                                <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-rose-400">{{ match ($item['type']) { 'ready_made' => 'Ready-made bouquet', 'flower_stem' => 'Individual flower stems', default => 'Custom bouquet' } }}</p>
                                                 <h2 class="mt-1 font-display text-2xl font-medium text-slate-800">{{ $item['name'] }}</h2>
                                                 @if ($item['type'] === 'diy' && $item['unit_price'] !== null)
                                                     <p class="mt-1 text-sm text-slate-500">One bouquet · Rp {{ number_format($item['unit_price'], 0, ',', '.') }}</p>
@@ -102,6 +102,28 @@
                                                 @else
                                                     <p class="text-xs text-slate-400">{{ $item['quantity'] }} in cart</p>
                                                 @endif
+                                                <form method="POST" action="{{ route('customer.cart.items.destroy', $item['key']) }}">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="text-xs font-medium text-slate-400 underline decoration-slate-200 underline-offset-2 transition hover:text-rose-600">Remove</button>
+                                                </form>
+                                            </div>
+                                        @elseif ($item['type'] === 'flower_stem')
+                                            <p class="mt-1 text-sm text-slate-500">Rp {{ number_format($item['unit_price'] ?? 0, 0, ',', '.') }} each</p>
+                                            @if ($item['message'])
+                                                <p role="alert" class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">{{ $item['message'] }}</p>
+                                            @endif
+                                            <div class="mt-4 flex flex-wrap items-end justify-between gap-3">
+                                                <form method="POST" action="{{ route('customer.cart.flowers.update', $item['flower_id']) }}" class="flex items-end gap-2">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <div>
+                                                        <label for="flower-quantity-{{ $item['flower_id'] }}" class="mb-1 block text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Stems</label>
+                                                        <input id="flower-quantity-{{ $item['flower_id'] }}" name="quantity" type="number" min="1" max="4294967295" value="{{ $item['quantity'] }}"
+                                                            class="w-24 rounded-lg border border-rose-100 px-2 py-2 text-center text-sm text-slate-700 outline-none focus:border-rose-300 focus:ring-2 focus:ring-rose-100">
+                                                    </div>
+                                                    <button type="submit" class="rounded-full border border-rose-200 px-4 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50">Update</button>
+                                                </form>
                                                 <form method="POST" action="{{ route('customer.cart.items.destroy', $item['key']) }}">
                                                     @csrf
                                                     @method('DELETE')
@@ -151,7 +173,7 @@
                             <span class="text-sm text-slate-500">Estimated total</span>
                             <span class="text-lg font-semibold text-rose-600">Rp {{ number_format($cartTotal, 0, ',', '.') }}</span>
                         </div>
-                        <p class="mt-3 text-xs leading-5 text-slate-400">Flower availability and prices are checked again when you place your order.</p>
+                        <p class="mt-3 text-xs leading-5 text-slate-400">Flower inventory is checked when order processing begins.</p>
                         @if ($availabilityMessage)
                             <button type="button" disabled class="mt-5 w-full cursor-not-allowed rounded-full bg-rose-200 px-5 py-3 text-sm font-semibold text-white" aria-disabled="true">Review cart items to continue</button>
                         @else

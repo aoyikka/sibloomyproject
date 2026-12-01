@@ -17,7 +17,7 @@ Alpine.data('bouquetBuilder', (flowers, oldSelections = [], oldNote = '') => {
             const quantity = Number(selection.quantity);
 
             if (flower && Number.isInteger(quantity) && quantity > 0) {
-                quantities[flower.id] = Math.min(quantity, flower.stock);
+                quantities[flower.id] = quantity;
             }
         });
     }
@@ -50,7 +50,7 @@ Alpine.data('bouquetBuilder', (flowers, oldSelections = [], oldNote = '') => {
         },
 
         changeQuantity(flower, change) {
-            const quantity = Math.min(flower.stock, Math.max(0, this.quantityFor(flower) + change));
+            const quantity = Math.max(0, this.quantityFor(flower) + change);
 
             if (quantity === 0) {
                 delete this.quantities[flower.id];

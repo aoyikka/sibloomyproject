@@ -142,7 +142,7 @@
                             @foreach ($cartItems as $item)
                                 <div class="border-b border-rose-100 pb-4 last:border-0 last:pb-0">
                                     <div class="flex justify-between gap-3 text-sm">
-                                        <span class="font-medium text-slate-700">{{ $item['name'] }}@if ($item['type'] === 'ready_made') × {{ $item['quantity'] }}@endif</span>
+                                        <span class="font-medium text-slate-700">{{ $item['name'] }}@if (in_array($item['type'], ['ready_made', 'flower_stem'], true)) × {{ $item['quantity'] }}@endif</span>
                                         <span class="shrink-0 text-slate-600">
                                             @if ($item['subtotal'] !== null)
                                                 Rp {{ number_format($item['subtotal'], 0, ',', '.') }}

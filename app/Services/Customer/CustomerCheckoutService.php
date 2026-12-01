@@ -111,6 +111,7 @@ class CustomerCheckoutService
 
         $productIds = [];
         $diyFlowerIds = [];
+        $stemFlowerIds = [];
 
         foreach ($cartItems as $item) {
             if (! is_array($item)) {
@@ -143,6 +144,14 @@ class CustomerCheckoutService
                 if (isset($item['note']) && (! is_string($item['note']) || mb_strlen($item['note']) > 300)) {
                     $this->fail('cart', 'A DIY bouquet note is invalid. Please edit the bouquet before checking out.');
                 }
+            } elseif (($item['type'] ?? null) === 'flower_stem') {
+                $flowerId = $this->positiveInteger($item['flower_id'] ?? null);
+                $quantity = $this->positiveInteger($item['quantity'] ?? null);
+                if ($flowerId === null || $quantity === null || $quantity > self::MAX_FLOWER_STOCK) {
+                    $this->fail('cart', 'An individual flower item in your cart has an invalid quantity. Please update or remove it.');
+                }
+
+                $stemFlowerIds[] = $flowerId;
             } else {
                 $this->fail('cart', 'Your cart contains an unsupported item. Please remove it before checking out.');
             }
@@ -156,7 +165,7 @@ class CustomerCheckoutService
             ->keyBy('id');
         $products->load('ingredients');
 
-        $flowerIds = collect($diyFlowerIds);
+        $flowerIds = collect($diyFlowerIds)->merge($stemFlowerIds);
         foreach ($products as $product) {
             $flowerIds = $flowerIds->merge($product->ingredients->pluck('flower_id'));
         }
@@ -168,7 +177,6 @@ class CustomerCheckoutService
             ->keyBy('id');
 
         $lines = [];
-        $requiredByFlower = [];
 
         foreach ($cartItems as $item) {
             if ($item['type'] === 'ready_made') {
@@ -185,7 +193,6 @@ class CustomerCheckoutService
                         $this->fail('cart', 'A flower in a ready-made bouquet is no longer available. Please remove or replace that bouquet.');
                     }
 
-                    $this->addFlowerRequirement($requiredByFlower, (int) $flower->getKey(), $quantity * $ingredient->stems_required);
                     $components[] = [
                         'flower_id' => $flower->getKey(),
                         'flower_name' => $flower->name,
@@ -209,6 +216,33 @@ class CustomerCheckoutService
                 continue;
             }
 
+            if ($item['type'] === 'flower_stem') {
+                $flower = $flowers->get((int) $item['flower_id']);
+                if (! $flower || ! $flower->is_active) {
+                    $this->fail('cart', 'An individual flower in your cart is no longer available. Please remove it before checking out.');
+                }
+
+                $quantity = (int) $item['quantity'];
+                $unitPriceCents = $this->priceToCents($flower->price_per_stem);
+                $subtotalCents = $this->multiplyCents($unitPriceCents, $quantity);
+                $lines[] = [
+                    'item_type' => OrderItem::TYPE_FLOWER_STEM,
+                    'product_id' => null,
+                    'item_name' => $flower->name,
+                    'quantity' => $quantity,
+                    'unit_price_cents' => $unitPriceCents,
+                    'subtotal_cents' => $subtotalCents,
+                    'customer_note' => null,
+                    'components' => [[
+                        'flower_id' => $flower->getKey(),
+                        'flower_name' => $flower->name,
+                        'stems_per_unit' => 1,
+                    ]],
+                ];
+
+                continue;
+            }
+
             $components = [];
             $unitPriceCents = 0;
             foreach ($item['flowers'] as $flowerId => $quantity) {
@@ -218,7 +252,6 @@ class CustomerCheckoutService
                 }
 
                 $quantity = (int) $quantity;
-                $this->addFlowerRequirement($requiredByFlower, (int) $flower->getKey(), $quantity);
                 $unitPriceCents = $this->addCents(
                     $unitPriceCents,
                     $this->multiplyCents($this->priceToCents($flower->price_per_stem), $quantity),
@@ -242,15 +275,6 @@ class CustomerCheckoutService
             ];
         }
 
-        foreach ($requiredByFlower as $flowerId => $required) {
-            $flower = $flowers->get($flowerId);
-            if (! $flower || $required > $flower->stock) {
-                $available = $flower?->stock ?? 0;
-                $name = $flower?->name ?? 'A selected flower';
-                $this->fail('cart', "Your cart needs {$required} stems of {$name}, but only {$available} are available. Update or remove an item.");
-            }
-        }
-
         return $lines;
     }
 
@@ -268,11 +292,6 @@ class CustomerCheckoutService
             ])
             ->whereIn('order_items.item_type', [OrderItem::TYPE_READY_MADE, OrderItem::TYPE_DIY])
             ->sum('order_items.quantity');
-    }
-
-    private function addFlowerRequirement(array &$requirements, int $flowerId, int $quantity): void
-    {
-        $requirements[$flowerId] = ($requirements[$flowerId] ?? 0) + $quantity;
     }
 
     private function positiveInteger(mixed $value): ?int

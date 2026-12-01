@@ -119,7 +119,7 @@
                     @error('quantity')
                         <p role="alert" class="mt-2 text-sm text-rose-600">{{ $message }}</p>
                     @enderror
-                    <p id="cart-note" class="mt-2 text-xs leading-5 text-slate-400">Flower stock is checked again when you add this bouquet.</p>
+                    <p id="cart-note" class="mt-2 text-xs leading-5 text-slate-400">Flower inventory is checked when order processing begins.</p>
                 </form>
             </div>
         </div>

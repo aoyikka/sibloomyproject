@@ -85,6 +85,64 @@ class CartController extends Controller
         return redirect()->route('customer.cart')->with('status', 'Cart quantity updated.');
     }
 
+    public function storeFlowerStem(Request $request, Flower $flower, CustomerCartService $cart): RedirectResponse
+    {
+        $validated = $request->validate([
+            'quantity' => ['required', 'integer', 'min:1', 'max:4294967295'],
+        ]);
+        abort_unless($flower->is_active, 404);
+
+        $items = $cart->storedItems();
+        $key = 'flower-'.$flower->getKey();
+        $existing = $items[$key] ?? null;
+        $currentQuantity = is_array($existing) && ($existing['type'] ?? null) === 'flower_stem'
+            ? max(0, (int) ($existing['quantity'] ?? 0))
+            : 0;
+        $quantity = $currentQuantity + (int) $validated['quantity'];
+        if ($quantity > 4294967295) {
+            return back()
+                ->withErrors(['quantity' => 'The selected stem quantity exceeds the supported limit.'])
+                ->withInput();
+        }
+
+        $items[$key] = [
+            'type' => 'flower_stem',
+            'flower_id' => (int) $flower->getKey(),
+            'quantity' => $quantity,
+        ];
+        $availabilityMessage = $cart->cartAvailabilityMessage($items);
+        if ($availabilityMessage !== null) {
+            return back()->withErrors(['quantity' => $availabilityMessage])->withInput();
+        }
+
+        $cart->saveItems($items);
+
+        return redirect()->route('customer.cart')->with('status', 'Flower stems added to your cart.');
+    }
+
+    public function updateFlowerStem(Request $request, Flower $flower, CustomerCartService $cart): RedirectResponse
+    {
+        $validated = $request->validate([
+            'quantity' => ['required', 'integer', 'min:1', 'max:4294967295'],
+        ]);
+        $items = $cart->storedItems();
+        $key = 'flower-'.$flower->getKey();
+        abort_unless(
+            isset($items[$key]) && is_array($items[$key]) && ($items[$key]['type'] ?? null) === 'flower_stem',
+            404,
+        );
+
+        $items[$key]['quantity'] = (int) $validated['quantity'];
+        $availabilityMessage = $cart->cartAvailabilityMessage($items);
+        if ($availabilityMessage !== null) {
+            return back()->withErrors(['quantity' => $availabilityMessage])->withInput();
+        }
+
+        $cart->saveItems($items);
+
+        return redirect()->route('customer.cart')->with('status', 'Flower stem quantity updated.');
+    }
+
     public function storeDiy(Request $request, CustomerCartService $cart): RedirectResponse
     {
         $validated = $request->validate([

@@ -26,6 +26,8 @@ Route::get('/about-us', [PageController::class, 'about'])->name('customer.about'
 Route::get('/cart', [CartController::class, 'index'])->name('customer.cart');
 Route::post('/cart/products/{product}', [CartController::class, 'storeProduct'])->name('customer.cart.products.store');
 Route::patch('/cart/products/{product}', [CartController::class, 'updateProduct'])->name('customer.cart.products.update');
+Route::post('/cart/flowers/{flower}', [CartController::class, 'storeFlowerStem'])->name('customer.cart.flowers.store');
+Route::patch('/cart/flowers/{flower}', [CartController::class, 'updateFlowerStem'])->name('customer.cart.flowers.update');
 Route::post('/cart/diy', [CartController::class, 'storeDiy'])->name('customer.cart.diy.store');
 Route::delete('/cart/items/{itemKey}', [CartController::class, 'removeItem'])->name('customer.cart.items.destroy');
 Route::get('/checkout', [CheckoutController::class, 'create'])->name('customer.checkout');

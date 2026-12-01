@@ -3,6 +3,7 @@
 namespace App\Services\Admin;
 
 use App\Models\Flower;
+use App\Models\InventoryAdjustment;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
@@ -201,17 +202,35 @@ class OrderWorkflowService
             $this->fail('items', 'An order references a flower that no longer exists.');
         }
 
+        $insufficientStock = [];
         foreach ($requiredByFlower as $flowerId => $required) {
             $flower = $flowers->get($flowerId);
             if ($required > $flower->stock) {
-                $this->fail('stock', "Insufficient stock for {$flower->name}; processing was not started.");
+                $insufficientStock[] = "{$flower->name}: required {$required} stems, current stock {$flower->stock}.";
             }
+        }
+
+        if ($insufficientStock !== []) {
+            throw ValidationException::withMessages([
+                'stock' => array_merge(
+                    ['Insufficient flower stock. No inventory was deducted and processing was not started.'],
+                    $insufficientStock,
+                ),
+            ]);
         }
 
         foreach ($requiredByFlower as $flowerId => $required) {
             $flower = $flowers->get($flowerId);
             $flower->stock -= $required;
             $flower->save();
+
+            InventoryAdjustment::create([
+                'flower_id' => $flowerId,
+                'adjustment_type' => InventoryAdjustment::TYPE_REDUCTION,
+                'quantity' => $required,
+                'reason' => 'Other',
+                'notes' => "Stock deducted for order {$order->order_code} processing.",
+            ]);
         }
     }
 
