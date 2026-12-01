@@ -114,23 +114,47 @@ class CheckoutController extends Controller
         }
 
         $cart->saveItems([]);
-        $request->session()->put('customer.last_order_code', $order->order_code);
+        $receiptCodes = $request->session()->get('customer.authorized_receipt_codes', []);
+        $receiptCodes = is_array($receiptCodes) ? $receiptCodes : [];
+        $receiptCodes[] = $order->order_code;
+        $request->session()->put('customer.authorized_receipt_codes', array_values(array_unique($receiptCodes)));
 
         return redirect()->route('customer.checkout.success', ['orderCode' => $order->order_code]);
     }
 
     public function success(string $orderCode, Request $request): View
     {
-        $sessionOrderCode = $request->session()->get('customer.last_order_code');
-        abort_unless(is_string($sessionOrderCode) && hash_equals($sessionOrderCode, $orderCode), 404);
+        $receiptCodes = $request->session()->get('customer.authorized_receipt_codes', []);
+        $isAuthorized = is_array($receiptCodes)
+            && in_array($orderCode, $receiptCodes, true);
+
+        if (! $isAuthorized) {
+            $legacyOrderCode = $request->session()->get('customer.last_order_code');
+            $isAuthorized = is_string($legacyOrderCode)
+                && hash_equals($legacyOrderCode, $orderCode);
+
+            if ($isAuthorized) {
+                $receiptCodes = is_array($receiptCodes) ? $receiptCodes : [];
+                $receiptCodes[] = $legacyOrderCode;
+                $request->session()->put('customer.authorized_receipt_codes', array_values(array_unique($receiptCodes)));
+                $request->session()->forget('customer.last_order_code');
+            }
+        }
+
+        abort_unless($isAuthorized, 404);
 
         $order = Order::query()
-            ->with('items.components')
+            ->with(['items.components', 'payments.paymentMethod'])
             ->where('order_code', $orderCode)
             ->firstOrFail();
+        $receiptItems = $order->items->sortBy('id')->values();
+        $payment = $order->payments->first();
 
         return view('customer.checkout-success', [
             'order' => $order,
+            'receiptItems' => $receiptItems,
+            'payment' => $payment,
+            'orderStatusLabel' => Order::STATUSES[$order->status] ?? ucfirst(str_replace('_', ' ', $order->status)),
         ]);
     }
 }

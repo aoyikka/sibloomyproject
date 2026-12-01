@@ -1,6 +1,7 @@
 import './bootstrap';
 
 import Alpine from 'alpinejs';
+import html2canvas from 'html2canvas';
 
 window.Alpine = Alpine;
 
@@ -104,3 +105,93 @@ Alpine.data('bouquetBuilder', (flowers, oldSelections = [], oldNote = '', pricin
 });
 
 Alpine.start();
+
+document.addEventListener('DOMContentLoaded', () => {
+    const button = document.querySelector('[data-download-receipt]');
+    const receipt = document.getElementById('order-receipt');
+    const feedback = document.querySelector('[data-receipt-feedback]');
+    const buttonLabel = button?.querySelector('[data-receipt-button-label]');
+
+    if (!button || !receipt || !feedback || !buttonLabel) {
+        return;
+    }
+
+    button.addEventListener('click', async () => {
+        button.disabled = true;
+        buttonLabel.textContent = 'Preparing receipt...';
+        feedback.textContent = '';
+
+        try {
+            if (document.fonts?.ready) {
+                await document.fonts.ready;
+            }
+
+            const canvas = await html2canvas(receipt, {
+                backgroundColor: '#ffffff',
+                scale: 2,
+                logging: false,
+                onclone: (clonedDocument) => {
+                    const fallbackColor = (property) => {
+                        if (property.includes('shadow') || property.includes('image')) {
+                            return 'none';
+                        }
+
+                        if (property.includes('border') || property.includes('outline') || property.includes('ring')) {
+                            return '#fbcfe8';
+                        }
+
+                        if (property.includes('background')) {
+                            return '#ffffff';
+                        }
+
+                        return '#475569';
+                    };
+                    const normalizeRules = (rules) => {
+                        Array.from(rules).forEach((rule) => {
+                            if (rule.style) {
+                                for (let index = rule.style.length - 1; index >= 0; index -= 1) {
+                                    const property = rule.style.item(index);
+                                    const value = rule.style.getPropertyValue(property);
+
+                                    if (/(?:oklch|oklab|lch|lab|color)\s*\(/i.test(value)) {
+                                        rule.style.setProperty(property, fallbackColor(property), rule.style.getPropertyPriority(property));
+                                    }
+                                }
+                            }
+
+                            if (rule.cssRules) {
+                                normalizeRules(rule.cssRules);
+                            }
+                        });
+                    };
+
+                    Array.from(clonedDocument.styleSheets).forEach((styleSheet) => {
+                        if (styleSheet.href && new URL(styleSheet.href).origin !== window.location.origin) {
+                            return;
+                        }
+
+                        normalizeRules(styleSheet.cssRules);
+                    });
+
+                    clonedDocument.documentElement.style.backgroundColor = '#ffffff';
+                    clonedDocument.documentElement.style.color = '#475569';
+                    clonedDocument.body.style.backgroundColor = '#ffffff';
+                    clonedDocument.body.style.color = '#475569';
+                },
+            });
+            const download = document.createElement('a');
+            const orderCode = button.dataset.orderCode || 'order';
+            const safeOrderCode = orderCode.replace(/[^A-Za-z0-9_-]/g, '-');
+
+            download.download = `SIBLOOMY-Receipt-${safeOrderCode}.png`;
+            download.href = canvas.toDataURL('image/png');
+            download.click();
+        } catch (error) {
+            console.error('Unable to generate the order receipt image.', error);
+            feedback.textContent = 'We could not create the receipt image. Please try again or save this page instead.';
+        } finally {
+            button.disabled = false;
+            buttonLabel.textContent = 'Download Receipt';
+        }
+    });
+});
