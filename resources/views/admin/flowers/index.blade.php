@@ -130,12 +130,17 @@
                             @endphp
                             <tr class="align-top transition hover:bg-rose-50/30">
                                 <td class="px-5 py-4">
-                                    <a href="{{ route('admin.flowers.show', $flower) }}" class="font-semibold text-slate-700 hover:text-rose-600">
-                                        {{ $flower->name }}
-                                    </a>
-                                    @if ($flower->description)
-                                        <p class="mt-1 max-w-xs truncate text-xs text-slate-400">{{ $flower->description }}</p>
-                                    @endif
+                                    <div class="flex items-center gap-3">
+                                        <img src="{{ $flower->image ? asset('storage/'.$flower->image) : asset('images/customer/flower-placeholder.svg') }}" alt="" class="h-12 w-12 shrink-0 rounded-xl border border-rose-100 object-cover">
+                                        <div class="min-w-0">
+                                            <a href="{{ route('admin.flowers.show', $flower) }}" class="font-semibold text-slate-700 hover:text-rose-600">
+                                                {{ $flower->name }}
+                                            </a>
+                                            @if ($flower->description)
+                                                <p class="mt-1 max-w-xs truncate text-xs text-slate-400">{{ $flower->description }}</p>
+                                            @endif
+                                        </div>
+                                    </div>
                                 </td>
                                 <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ $flower->category->name }}</td>
                                 <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ number_format((float) $flower->price_per_stem, 2) }}</td>

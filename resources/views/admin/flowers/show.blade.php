@@ -24,6 +24,8 @@
 
     <section class="grid gap-5 lg:grid-cols-3">
         <article class="rounded-2xl border border-rose-100 bg-white p-6 shadow-sm shadow-rose-100/50 lg:col-span-1">
+            <img src="{{ $flower->image ? asset('storage/'.$flower->image) : asset('images/customer/flower-placeholder.svg') }}"
+                alt="{{ $flower->name }}" class="mb-5 aspect-square w-full rounded-2xl border border-rose-100 bg-rose-50 object-contain">
             <div class="flex items-start justify-between gap-3">
                 <div>
                     <p class="text-sm text-slate-500">{{ $flower->category->name }}</p>

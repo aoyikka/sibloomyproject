@@ -15,6 +15,7 @@ class Flower extends Model
         'category_id',
         'name',
         'description',
+        'image',
         'price_per_stem',
         'stock',
         'is_active',

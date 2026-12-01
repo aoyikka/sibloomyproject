@@ -159,9 +159,9 @@
                     <article class="group">
                         <a href="{{ route('customer.products.show', $product) }}" class="relative block overflow-hidden rounded-2xl bg-rose-50">
                             @if ($product->image)
-                                <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}" loading="lazy" class="aspect-[4/4.2] w-full object-cover transition duration-500 group-hover:scale-[1.035]">
+                                <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}" loading="lazy" class="aspect-square w-full object-contain transition duration-500 group-hover:scale-[1.035]">
                             @else
-                                <div class="flex aspect-[4/4.2] items-center justify-center bg-gradient-to-br from-rose-50 via-[#fffaf6] to-amber-50">
+                                <div class="flex aspect-square items-center justify-center bg-gradient-to-br from-rose-50 via-[#fffaf6] to-amber-50">
                                     <svg aria-hidden="true" class="h-24 w-24 text-rose-300 transition duration-500 group-hover:scale-110" viewBox="0 0 40 40" fill="none">
                                         <path d="M20 22c-4.5-4.4-2.8-9.8 0-13 2.8 3.2 4.5 8.6 0 13Z" fill="currentColor"/>
                                         <path d="M20 22c-6.2.2-8.8-4.2-9.5-8.5 4.8.4 9.2 3.1 9.5 8.5Zm0 0c6.2.2 8.8-4.2 9.5-8.5-4.8.4-9.2 3.1-9.5 8.5Z" fill="currentColor" opacity=".7"/>

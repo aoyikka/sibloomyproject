@@ -54,25 +54,19 @@
                         <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">There are no flowers available for the bouquet builder right now. Please check back soon.</p>
                     </div>
                 @else
-                    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    <div class="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-3">
                         @foreach ($flowers as $flower)
-                            <article class="group overflow-hidden rounded-2xl border border-rose-100 bg-white p-5 shadow-sm shadow-rose-100/40 transition hover:-translate-y-0.5 hover:shadow-md hover:shadow-rose-100/60">
-                                <div class="flex h-32 items-center justify-center rounded-xl bg-gradient-to-br from-rose-50 via-[#fffaf8] to-amber-50">
-                                    <svg aria-hidden="true" class="h-16 w-16 text-rose-300 transition group-hover:scale-105" viewBox="0 0 64 64" fill="none">
-                                        <path d="M32 31c-9-8.5-5.5-19 0-25 5.5 6 9 16.5 0 25Z" fill="currentColor"/>
-                                        <path d="M32 31C19.5 31.5 13.5 22.5 12 14c11.5 1 22 7.5 20 17Zm0 0c12.5.5 18.5-8.5 20-17-11.5 1-22 7.5-20 17Z" fill="currentColor" opacity=".72"/>
-                                        <path d="M32 31C24.5 41.5 14 40.5 7 36.5 12 28.5 21 24 32 31Zm0 0c7.5 10.5 18 9.5 25 5.5C52 28.5 43 24 32 31Z" fill="currentColor" opacity=".5"/>
-                                        <circle cx="32" cy="30" r="4" fill="white"/>
-                                        <path d="M32 35v21m0-12c-6-6-11-6.5-16-5m16 13c6-6 11-6.5 16-5" stroke="#719875" stroke-width="2" stroke-linecap="round"/>
-                                    </svg>
+                            <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-rose-100 bg-white shadow-sm shadow-rose-100/40 transition hover:-translate-y-0.5 hover:shadow-md hover:shadow-rose-100/60">
+                                <div class="relative block aspect-square w-full overflow-hidden rounded-2xl bg-rose-50">
+                                    <img src="{{ $flower->image ? asset('storage/'.$flower->image) : asset('images/customer/flower-placeholder.svg') }}" alt="{{ $flower->name }}" loading="lazy" class="absolute inset-0 h-full w-full object-cover">
                                 </div>
-                                <div class="mt-4">
+                                <div class="flex flex-1 flex-col px-5 pb-5 pt-4">
                                     <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-rose-400">{{ $flower->category?->name ?? 'Flowers' }}</p>
                                     <h3 class="mt-1 text-base font-semibold text-slate-800">{{ $flower->name }}</h3>
                                     @if ($flower->description)
                                         <p class="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">{{ $flower->description }}</p>
                                     @endif
-                                    <div class="mt-3 flex items-center justify-between gap-2">
+                                    <div class="mt-auto flex items-center justify-between gap-2 pt-3">
                                         <div>
                                             <p class="text-sm font-semibold text-slate-800">Rp {{ number_format((float) $flower->price_per_stem, 0, ',', '.') }} <span class="font-normal text-slate-400">/ stem</span></p>
                                         </div>
@@ -95,11 +89,6 @@
                                             </template>
                                         </div>
                                     </div>
-                                    <button type="submit" name="quantity" value="1" formmethod="POST"
-                                        formaction="{{ route('customer.cart.flowers.store', $flower) }}"
-                                        class="mt-4 w-full rounded-full border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50">
-                                        Add 1 stem to cart
-                                    </button>
                                 </div>
                             </article>
                         @endforeach

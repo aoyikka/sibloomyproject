@@ -51,6 +51,10 @@
                                     <div class="h-28 w-full shrink-0 overflow-hidden rounded-xl bg-[#fffaf8] sm:w-28">
                                         @if ($item['type'] === 'ready_made' && $item['image'])
                                             <img src="{{ asset('storage/'.$item['image']) }}" alt="{{ $item['name'] }}" class="h-full w-full object-cover">
+                                        @elseif ($item['type'] === 'flower_stem' && $item['image'])
+                                            <img src="{{ asset('storage/'.$item['image']) }}" alt="{{ $item['name'] }}" class="h-full w-full object-cover">
+                                        @elseif ($item['type'] === 'flower_stem')
+                                            <img src="{{ asset('images/customer/flower-placeholder.svg') }}" alt="" class="h-full w-full object-cover">
                                         @else
                                             <div class="flex h-full min-h-28 items-center justify-center text-rose-300">
                                                 <svg aria-hidden="true" class="h-12 w-12" viewBox="0 0 40 40" fill="none">

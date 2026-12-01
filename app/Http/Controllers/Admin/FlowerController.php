@@ -9,7 +9,10 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use RuntimeException;
+use Throwable;
 
 class FlowerController extends Controller
 {
@@ -63,19 +66,31 @@ class FlowerController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'description' => ['nullable', 'string'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'price_per_stem' => ['required', 'decimal:0,2', 'min:0', 'max:99999999.99'],
             'initial_stock' => ['required', 'integer', 'min:0', 'max:4294967295'],
             'is_active' => ['required', 'boolean'],
         ]);
 
-        Flower::create([
-            'name' => $validated['name'],
-            'category_id' => $validated['category_id'],
-            'description' => $validated['description'] ?? null,
-            'price_per_stem' => $validated['price_per_stem'],
-            'stock' => $validated['initial_stock'],
-            'is_active' => $validated['is_active'],
-        ]);
+        $imagePath = $this->storeFlowerImage($request);
+
+        try {
+            Flower::create([
+                'name' => $validated['name'],
+                'category_id' => $validated['category_id'],
+                'description' => $validated['description'] ?? null,
+                'image' => $imagePath,
+                'price_per_stem' => $validated['price_per_stem'],
+                'stock' => $validated['initial_stock'],
+                'is_active' => $validated['is_active'],
+            ]);
+        } catch (Throwable $exception) {
+            if ($imagePath !== null) {
+                Storage::disk('public')->delete($imagePath);
+            }
+
+            throw $exception;
+        }
 
         return redirect()
             ->route('admin.flowers.index')
@@ -110,11 +125,45 @@ class FlowerController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'description' => ['nullable', 'string'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'remove_image' => ['nullable', 'boolean'],
             'price_per_stem' => ['required', 'decimal:0,2', 'min:0', 'max:99999999.99'],
             'is_active' => ['required', 'boolean'],
         ]);
 
-        $flower->update($validated);
+        $newImagePath = $this->storeFlowerImage($request);
+        $removeImage = $newImagePath === null && $request->boolean('remove_image');
+
+        try {
+            $previousImagePath = DB::transaction(function () use ($validated, $flower, $newImagePath, $removeImage): ?string {
+                $lockedFlower = Flower::query()
+                    ->whereKey($flower->getKey())
+                    ->lockForUpdate()
+                    ->firstOrFail();
+                $previousImagePath = $lockedFlower->image;
+
+                $lockedFlower->update([
+                    'name' => $validated['name'],
+                    'category_id' => $validated['category_id'],
+                    'description' => $validated['description'] ?? null,
+                    'image' => $newImagePath ?? ($removeImage ? null : $previousImagePath),
+                    'price_per_stem' => $validated['price_per_stem'],
+                    'is_active' => $validated['is_active'],
+                ]);
+
+                return $previousImagePath;
+            });
+        } catch (Throwable $exception) {
+            if ($newImagePath !== null) {
+                Storage::disk('public')->delete($newImagePath);
+            }
+
+            throw $exception;
+        }
+
+        if ($previousImagePath !== null && ($newImagePath !== null || $removeImage)) {
+            Storage::disk('public')->delete($previousImagePath);
+        }
 
         return redirect()
             ->route('admin.flowers.index')
@@ -135,33 +184,52 @@ class FlowerController extends Controller
 
     public function destroy(Flower $flower): RedirectResponse
     {
-        $deleted = DB::transaction(function () use ($flower): bool {
-            $flower = Flower::query()
+        $deletion = DB::transaction(function () use ($flower): array {
+            $lockedFlower = Flower::query()
                 ->whereKey($flower->getKey())
                 ->lockForUpdate()
                 ->firstOrFail();
 
             if (
-                $flower->productIngredients()->exists()
-                || $flower->orderItemComponents()->exists()
-                || $flower->inventoryAdjustments()->exists()
+                $lockedFlower->productIngredients()->exists()
+                || $lockedFlower->orderItemComponents()->exists()
+                || $lockedFlower->inventoryAdjustments()->exists()
             ) {
-                return false;
+                return ['deleted' => false, 'image' => null];
             }
 
-            $flower->delete();
+            $imagePath = $lockedFlower->image;
+            $lockedFlower->delete();
 
-            return true;
+            return ['deleted' => true, 'image' => $imagePath];
         });
 
-        if (! $deleted) {
+        if (! $deletion['deleted']) {
             return redirect()
                 ->route('admin.flowers.index')
                 ->with('error', 'This flower cannot be deleted because it is referenced by a product, order, or inventory adjustment. Deactivate it instead.');
         }
 
+        if ($deletion['image'] !== null) {
+            Storage::disk('public')->delete($deletion['image']);
+        }
+
         return redirect()
             ->route('admin.flowers.index')
             ->with('success', 'Flower deleted successfully.');
+    }
+
+    private function storeFlowerImage(Request $request): ?string
+    {
+        if (! $request->hasFile('image')) {
+            return null;
+        }
+
+        $path = $request->file('image')->store('flowers', 'public');
+        if (! is_string($path) || $path === '') {
+            throw new RuntimeException('The flower image could not be stored. Please try again.');
+        }
+
+        return $path;
     }
 }

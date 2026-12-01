@@ -64,7 +64,17 @@ class PageController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        return view('customer.shop', compact('products', 'categories', 'occasions', 'colors', 'search', 'filters'));
+        $flowers = Flower::query()
+            ->active()
+            ->with('category:id,name,slug')
+            ->when($search !== '', fn (Builder $flowers) => $flowers->where('name', 'like', '%'.$search.'%'))
+            ->when($filters['category'] ?? null, fn (Builder $flowers, string $slug) => $flowers
+                ->whereHas('category', fn (Builder $category) => $category->where('slug', $slug)))
+            ->orderBy('name')
+            ->paginate(12, ['*'], 'flower_page')
+            ->withQueryString();
+
+        return view('customer.shop', compact('products', 'flowers', 'categories', 'occasions', 'colors', 'search', 'filters'));
     }
 
     public function showProduct(Product $product): View
@@ -94,6 +104,7 @@ class PageController extends Controller
             'id' => $flower->id,
             'name' => $flower->name,
             'category' => $flower->category?->name ?? 'Flowers',
+            'image' => $flower->image ? asset('storage/'.$flower->image) : asset('images/customer/flower-placeholder.svg'),
             'pricePerStemCents' => (int) round((float) $flower->price_per_stem * 100),
         ])->values();
 
@@ -158,8 +169,7 @@ class PageController extends Controller
     {
         return Category::query()
             ->whereHas('flowers', fn (Builder $flowers) => $flowers
-                ->active()
-                ->whereHas('productIngredients.product', fn (Builder $products) => $products->active()))
+                ->active())
             ->orderBy('name')
             ->get(['id', 'name', 'slug']);
     }

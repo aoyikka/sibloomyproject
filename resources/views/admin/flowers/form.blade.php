@@ -23,7 +23,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ $isEditing ? route('admin.flowers.update', $flower) : route('admin.flowers.store') }}" class="space-y-6">
+        <form method="POST" enctype="multipart/form-data" action="{{ $isEditing ? route('admin.flowers.update', $flower) : route('admin.flowers.store') }}" class="space-y-6">
             @csrf
             @if ($isEditing)
                 @method('PUT')
@@ -63,6 +63,28 @@
                 @error('description')
                     <p class="mt-2 text-sm text-rose-600">{{ $message }}</p>
                 @enderror
+            </div>
+
+            <div>
+                <label for="image" class="mb-2 block text-sm font-medium text-slate-700">Flower image <span class="font-normal text-slate-400">(optional, JPG/PNG/WebP up to 5 MB)</span></label>
+                <input id="image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                    class="block w-full rounded-xl border border-rose-100 bg-white px-3 py-2.5 text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-rose-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-rose-600 hover:file:bg-rose-100">
+                @error('image')<p class="mt-2 text-sm text-rose-600">{{ $message }}</p>@enderror
+                <div class="mt-4 flex flex-wrap items-center gap-4">
+                    @if ($isEditing && $flower->image)
+                        <img src="{{ asset('storage/'.$flower->image) }}" alt="Current image for {{ $flower->name }}" class="h-24 w-24 rounded-2xl border border-rose-100 object-cover">
+                    @else
+                        <img src="{{ asset('images/customer/flower-placeholder.svg') }}" alt="Default flower image" class="h-24 w-24 rounded-2xl border border-rose-100 object-cover">
+                        <span class="text-sm text-slate-500">Default image shown when no flower image is uploaded.</span>
+                    @endif
+                    @if ($isEditing && $flower->image)
+                        <label class="inline-flex items-center gap-2 text-sm text-slate-600">
+                            <input type="checkbox" name="remove_image" value="1" @checked(old('remove_image')) class="rounded border-rose-200 text-rose-500 focus:ring-rose-300">
+                            Remove current image
+                        </label>
+                    @endif
+                </div>
+                <p class="mt-2 text-xs text-slate-400">Uploading a new image replaces the current one. Invalid submissions leave the existing image unchanged.</p>
             </div>
 
             <div class="grid gap-5 sm:grid-cols-2">

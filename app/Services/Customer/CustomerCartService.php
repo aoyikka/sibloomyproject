@@ -307,6 +307,7 @@ class CustomerCartService
                     'type' => 'flower_stem',
                     'flower_id' => $flowerId,
                     'name' => $flower?->name ?? 'Unavailable flower',
+                    'image' => $flower?->image,
                     'quantity' => $quantity,
                     'unit_price' => $unitPrice,
                     'subtotal' => $unitPrice === null ? null : round($unitPrice * $quantity, 2),

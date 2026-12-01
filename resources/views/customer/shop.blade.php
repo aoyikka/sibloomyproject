@@ -1,15 +1,15 @@
 @extends('layouts.customer')
 
-@section('title', 'Shop Bouquets')
-@section('meta_description', 'Browse SIBLOOMY ready-made bouquets by name, flower category, occasion, and color.')
+@section('title', 'Shop Flowers & Bouquets')
+@section('meta_description', 'Browse SIBLOOMY ready-made bouquets and individual flowers.')
 
 @section('content')
     <section class="relative isolate overflow-hidden bg-[#fbf8f6]">
         <div aria-hidden="true" class="absolute -right-20 -top-24 -z-10 h-80 w-80 rounded-full bg-rose-100/60 blur-3xl"></div>
         <div class="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-10">
             <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-rose-500">The SIBLOOMY collection</p>
-            <h1 class="mt-3 font-display text-5xl font-medium text-slate-800 sm:text-6xl">Find your bouquet.</h1>
-            <p class="mt-4 max-w-xl text-sm leading-6 text-slate-600">Thoughtful ready-made arrangements for the moments and people you hold close.</p>
+            <h1 class="mt-3 font-display text-5xl font-medium text-slate-800 sm:text-6xl">Find your flowers.</h1>
+            <p class="mt-4 max-w-xl text-sm leading-6 text-slate-600">Thoughtful ready-made bouquets and individual stems for the moments and people you hold close.</p>
         </div>
     </section>
 
@@ -17,10 +17,10 @@
         <form method="GET" action="{{ route('customer.shop') }}" class="rounded-2xl border border-rose-100 bg-white p-5 shadow-sm shadow-rose-100/30 sm:p-6">
             <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-[minmax(14rem,1.3fr)_minmax(11rem,1fr)_minmax(11rem,1fr)_minmax(12rem,1fr)]">
                 <div>
-                    <label for="product-search" class="mb-2 block text-xs font-semibold uppercase tracking-[0.13em] text-slate-500">Search bouquets</label>
+                    <label for="product-search" class="mb-2 block text-xs font-semibold uppercase tracking-[0.13em] text-slate-500">Search flowers & bouquets</label>
                     <div class="relative">
                         <svg aria-hidden="true" class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 20 20" fill="none"><circle cx="8.7" cy="8.7" r="5.7" stroke="currentColor" stroke-width="1.5"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                        <input id="product-search" type="search" name="search" value="{{ $search }}" maxlength="255" placeholder="Find a bouquet by name"
+                        <input id="product-search" type="search" name="search" value="{{ $search }}" maxlength="255" placeholder="Find a flower or bouquet"
                             class="block w-full rounded-xl border border-rose-100 py-3 pl-10 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-rose-300 focus:ring-4 focus:ring-rose-100">
                     </div>
                 </div>
@@ -56,10 +56,10 @@
                 </fieldset>
             </div>
             <div class="mt-5 flex flex-col gap-3 border-t border-rose-50 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                <p class="text-xs text-slate-500">Filters can be combined to help find your bouquet.</p>
+                <p class="text-xs text-slate-500">Search and flower category apply to both catalogs. Occasion and color apply to bouquets.</p>
                 <div class="flex gap-2">
                     <a href="{{ route('customer.shop') }}" class="inline-flex items-center justify-center rounded-full border border-rose-200 px-5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-rose-50 hover:text-rose-600">Clear filters</a>
-                    <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-full bg-rose-400 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-500 focus:outline-none focus:ring-4 focus:ring-rose-200">Show bouquets <span aria-hidden="true">&rarr;</span></button>
+                    <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-full bg-rose-400 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-500 focus:outline-none focus:ring-4 focus:ring-rose-200">Show results <span aria-hidden="true">&rarr;</span></button>
                 </div>
             </div>
         </form>
@@ -93,9 +93,9 @@
                     <article class="group">
                         <a href="{{ route('customer.products.show', $product) }}" class="relative block overflow-hidden rounded-2xl bg-rose-50">
                             @if ($product->image)
-                                <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}" loading="lazy" class="aspect-[4/4.2] w-full object-cover transition duration-500 group-hover:scale-[1.035]">
+                                <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}" loading="lazy" class="aspect-square w-full object-contain transition duration-500 group-hover:scale-[1.035]">
                             @else
-                                <div class="flex aspect-[4/4.2] items-center justify-center bg-gradient-to-br from-rose-50 via-[#fffaf6] to-amber-50">
+                                <div class="flex aspect-square items-center justify-center bg-gradient-to-br from-rose-50 via-[#fffaf6] to-amber-50">
                                     <svg aria-hidden="true" class="h-24 w-24 text-rose-300 transition duration-500 group-hover:scale-110" viewBox="0 0 40 40" fill="none"><path d="M20 22c-4.5-4.4-2.8-9.8 0-13 2.8 3.2 4.5 8.6 0 13Zm0 0c-6.2.2-8.8-4.2-9.5-8.5 4.8.4 9.2 3.1 9.5 8.5Zm0 0c6.2.2 8.8-4.2 9.5-8.5-4.8.4-9.2 3.1-9.5 8.5Z" fill="currentColor"/><circle cx="20" cy="21.5" r="2.4" fill="white"/></svg>
                                 </div>
                             @endif
@@ -129,6 +129,53 @@
             @if ($products->hasPages())
                 <div class="mt-10 border-t border-rose-100 pt-5">
                     {{ $products->links() }}
+                </div>
+            @endif
+        @endif
+
+        <div class="mb-6 mt-14 flex items-end justify-between gap-4 border-t border-rose-100 pt-10">
+            <div>
+                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-rose-500">By the stem</p>
+                <h2 class="mt-2 font-display text-3xl font-medium text-slate-800 sm:text-4xl">Individual flowers</h2>
+                <p class="mt-1 text-sm text-slate-500">{{ number_format($flowers->total()) }} {{ \Illuminate\Support\Str::plural('flower', $flowers->total()) }} available to add by the stem</p>
+            </div>
+        </div>
+
+        @if ($flowers->isEmpty())
+            <p class="rounded-2xl border border-dashed border-rose-200 bg-rose-50/30 px-6 py-10 text-center text-sm text-slate-500">
+                No individual flowers match these filters. Try another search or category.
+            </p>
+        @else
+            <div class="grid auto-rows-fr gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($flowers as $flower)
+                    <article class="flex h-full flex-col overflow-hidden rounded-2xl border border-rose-100 bg-white shadow-sm shadow-rose-100/30">
+                        <div class="relative block overflow-hidden rounded-2xl bg-rose-50">
+                            <img src="{{ $flower->image ? asset('storage/'.$flower->image) : asset('images/customer/flower-placeholder.svg') }}"
+                                alt="{{ $flower->name }}" loading="lazy" class="aspect-square w-full object-cover">
+                        </div>
+                        <div class="flex flex-1 flex-col p-4">
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-rose-400">Individual flower · {{ $flower->category?->name ?? 'Flowers' }}</p>
+                            <h3 class="mt-1 font-display text-2xl font-medium text-slate-800">{{ $flower->name }}</h3>
+                            @if ($flower->description)
+                                <p class="mt-1 line-clamp-2 text-sm leading-5 text-slate-500">{{ $flower->description }}</p>
+                            @endif
+                            <div class="mt-auto flex items-center justify-between gap-3 pt-4">
+                                <p class="text-sm font-semibold text-slate-700">Rp {{ number_format((float) $flower->price_per_stem, 0, ',', '.') }} <span class="font-normal text-slate-400">/ stem</span></p>
+                                <form method="POST" action="{{ route('customer.cart.flowers.store', $flower) }}" class="flex items-center gap-2">
+                                    @csrf
+                                    <label class="sr-only" for="flower-quantity-{{ $flower->id }}">Quantity of {{ $flower->name }} stems</label>
+                                    <input id="flower-quantity-{{ $flower->id }}" name="quantity" type="number" min="1" max="4294967295" value="1" required
+                                        class="w-20 rounded-lg border border-rose-100 px-2 py-2 text-center text-sm text-slate-700 outline-none focus:border-rose-300 focus:ring-2 focus:ring-rose-100">
+                                    <button type="submit" class="rounded-full bg-rose-400 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-500">Add stems</button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+            @if ($flowers->hasPages())
+                <div class="mt-10 border-t border-rose-100 pt-5">
+                    {{ $flowers->links() }}
                 </div>
             @endif
         @endif
