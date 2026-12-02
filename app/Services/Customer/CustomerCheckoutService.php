@@ -82,6 +82,10 @@ class CustomerCheckoutService
                 'total' => $total,
                 'status' => Order::STATUS_PENDING_CONFIRMATION,
             ]);
+            $order->statusHistory()->create([
+                'status' => Order::STATUS_PENDING_CONFIRMATION,
+                'reached_at' => now(),
+            ]);
 
             foreach ($lines as $line) {
                 $orderItem = $order->items()->create([

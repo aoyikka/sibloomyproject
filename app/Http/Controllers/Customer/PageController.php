@@ -140,13 +140,7 @@ class PageController extends Controller
 
     public function track(): View
     {
-        return $this->placeholder(
-            'Track Your Order',
-            'A little peace of mind, on its way.',
-            'Order tracking will be available here in a future SIBLOOMY update.',
-            'Back to home',
-            'customer.home',
-        );
+        return view('customer.track-order');
     }
 
     public function about(): View

@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\HomeController;
+use App\Http\Controllers\Customer\OrderTrackingController;
 use App\Http\Controllers\Customer\PageController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +24,10 @@ Route::get('/shop', [PageController::class, 'shop'])->name('customer.shop');
 Route::get('/products/{product}', [PageController::class, 'showProduct'])->name('customer.products.show');
 Route::get('/diy-bouquet', [PageController::class, 'diy'])->name('customer.diy');
 Route::get('/track-order', [PageController::class, 'track'])->name('customer.track');
+Route::post('/track-order', [OrderTrackingController::class, 'verify'])
+    ->middleware('throttle:5,1')
+    ->name('customer.track.verify');
+Route::get('/track-order/details', [OrderTrackingController::class, 'show'])->name('customer.track.result');
 Route::get('/about-us', [PageController::class, 'about'])->name('customer.about');
 Route::get('/cart', [CartController::class, 'index'])->name('customer.cart');
 Route::post('/cart/products/{product}', [CartController::class, 'storeProduct'])->name('customer.cart.products.store');

@@ -41,8 +41,7 @@ class OrderWorkflowService
             $payment->verified_at = now();
             $payment->save();
 
-            $order->status = Order::STATUS_CONFIRMED;
-            $order->save();
+            $this->saveStatusTransition($order, Order::STATUS_CONFIRMED);
         });
     }
 
@@ -66,9 +65,8 @@ class OrderWorkflowService
                 }
             }
 
-            $order->status = Order::STATUS_CANCELLED;
             $order->rejection_reason = $reason;
-            $order->save();
+            $this->saveStatusTransition($order, Order::STATUS_CANCELLED);
         });
     }
 
@@ -90,9 +88,8 @@ class OrderWorkflowService
 
             $this->deductInventory($order);
 
-            $order->status = Order::STATUS_PROCESSING;
             $order->stock_deducted_at = now();
-            $order->save();
+            $this->saveStatusTransition($order, Order::STATUS_PROCESSING);
         });
     }
 
@@ -106,8 +103,7 @@ class OrderWorkflowService
                 $this->fail('status', 'Inventory must be deducted before an order can be marked ready for pickup.');
             }
 
-            $order->status = Order::STATUS_READY_FOR_PICKUP;
-            $order->save();
+            $this->saveStatusTransition($order, Order::STATUS_READY_FOR_PICKUP);
         });
     }
 
@@ -121,8 +117,7 @@ class OrderWorkflowService
                 $this->fail('status', 'An order without a recorded inventory deduction cannot be completed.');
             }
 
-            $order->status = Order::STATUS_COMPLETED;
-            $order->save();
+            $this->saveStatusTransition($order, Order::STATUS_COMPLETED);
         });
     }
 
@@ -146,6 +141,16 @@ class OrderWorkflowService
         if ($order->stock_deducted_at !== null) {
             $this->fail('status', 'Inventory has already been deducted for this order.');
         }
+    }
+
+    private function saveStatusTransition(Order $order, string $status): void
+    {
+        $order->status = $status;
+        $order->save();
+        $order->statusHistory()->create([
+            'status' => $status,
+            'reached_at' => now(),
+        ]);
     }
 
     private function deductInventory(Order $order): void
