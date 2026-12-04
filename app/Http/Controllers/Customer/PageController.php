@@ -145,13 +145,7 @@ class PageController extends Controller
 
     public function about(): View
     {
-        return $this->placeholder(
-            'About SIBLOOMY',
-            'Bloom Your Moments.',
-            'We believe flowers have a lovely way of making meaningful moments feel even more personal. SIBLOOMY brings thoughtfully chosen bouquets and the joy of creating your own arrangement together.',
-            'Explore the collection',
-            'customer.shop',
-        );
+        return view('customer.about');
     }
 
     private function placeholder(string $title, string $eyebrow, string $message, string $actionLabel, string $actionRoute): View
