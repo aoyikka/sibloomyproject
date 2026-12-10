@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Customer\CartController;
+use App\Http\Controllers\Customer\BouquetRecommendationController;
 use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\HomeController;
 use App\Http\Controllers\Customer\OrderTrackingController;
@@ -21,6 +22,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('customer.home');
 Route::get('/shop', [PageController::class, 'shop'])->name('customer.shop');
+Route::get('/bouquet-recommendation', [BouquetRecommendationController::class, 'create'])->name('customer.recommendations.create');
+Route::post('/bouquet-recommendation', [BouquetRecommendationController::class, 'store'])->name('customer.recommendations.store');
 Route::get('/products/{product}', [PageController::class, 'showProduct'])->name('customer.products.show');
 Route::get('/diy-bouquet', [PageController::class, 'diy'])->name('customer.diy');
 Route::get('/track-order', [PageController::class, 'track'])->name('customer.track');

@@ -77,6 +77,7 @@
                                 </div>
                             </div>
                         </div>
+                        <a href="{{ route('customer.recommendations.create') }}" @class(['text-sm transition hover:text-rose-500', 'font-semibold text-rose-500' => request()->routeIs('customer.recommendations.*'), 'text-slate-600' => ! request()->routeIs('customer.recommendations.*')])>Find Your Bouquet</a>
                         <a href="{{ route('customer.diy') }}" @class(['text-sm transition hover:text-rose-500', 'font-semibold text-rose-500' => request()->routeIs('customer.diy'), 'text-slate-600' => ! request()->routeIs('customer.diy')])>DIY Bouquet</a>
                         <a href="{{ route('customer.track') }}" @class(['text-sm transition hover:text-rose-500', 'font-semibold text-rose-500' => request()->routeIs('customer.track'), 'text-slate-600' => ! request()->routeIs('customer.track')])>Track Order</a>
                         <a href="{{ route('customer.about') }}" @class(['text-sm transition hover:text-rose-500', 'font-semibold text-rose-500' => request()->routeIs('customer.about'), 'text-slate-600' => ! request()->routeIs('customer.about')])>About Us</a>
@@ -139,6 +140,7 @@
                             </div>
                             <a href="{{ route('customer.shop') }}" x-on:click="mobileOpen = false" class="inline-flex text-sm font-semibold text-slate-800 hover:text-rose-500">All products &rarr;</a>
                         </div>
+                        <a href="{{ route('customer.recommendations.create') }}" x-on:click="mobileOpen = false" @class(['block rounded-lg px-3 py-2.5 text-sm hover:bg-rose-50', 'font-semibold text-rose-500' => request()->routeIs('customer.recommendations.*'), 'text-slate-700' => ! request()->routeIs('customer.recommendations.*')])>Find Your Bouquet</a>
                         <a href="{{ route('customer.diy') }}" x-on:click="mobileOpen = false" @class(['block rounded-lg px-3 py-2.5 text-sm hover:bg-rose-50', 'font-semibold text-rose-500' => request()->routeIs('customer.diy'), 'text-slate-700' => ! request()->routeIs('customer.diy')])>DIY Bouquet</a>
                         <a href="{{ route('customer.track') }}" x-on:click="mobileOpen = false" @class(['block rounded-lg px-3 py-2.5 text-sm hover:bg-rose-50', 'font-semibold text-rose-500' => request()->routeIs('customer.track'), 'text-slate-700' => ! request()->routeIs('customer.track')])>Track Order</a>
                         <a href="{{ route('customer.about') }}" x-on:click="mobileOpen = false" @class(['block rounded-lg px-3 py-2.5 text-sm hover:bg-rose-50', 'font-semibold text-rose-500' => request()->routeIs('customer.about'), 'text-slate-700' => ! request()->routeIs('customer.about')])>About Us</a>
@@ -166,6 +168,7 @@
                         <div class="mt-4 grid grid-cols-2 gap-x-5 gap-y-3 text-sm text-slate-500">
                             <a href="{{ route('customer.home') }}" class="transition hover:text-rose-500">Home</a>
                             <a href="{{ route('customer.shop') }}" class="transition hover:text-rose-500">Shop</a>
+                            <a href="{{ route('customer.recommendations.create') }}" class="transition hover:text-rose-500">Find Your Bouquet</a>
                             <a href="{{ route('customer.diy') }}" class="transition hover:text-rose-500">DIY Bouquet</a>
                             <a href="{{ route('customer.about') }}" class="transition hover:text-rose-500">About Us</a>
                             <a href="{{ route('customer.track') }}" class="transition hover:text-rose-500">Track Order</a>
