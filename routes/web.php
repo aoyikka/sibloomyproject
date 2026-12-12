@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\OccasionController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\SalesReportController;
 use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\BouquetRecommendationController;
 use App\Http\Controllers\Customer\CheckoutController;
@@ -47,6 +48,7 @@ Route::get('/payment-methods/{paymentMethod}/qris', [CheckoutController::class, 
 
 Route::middleware(['auth', 'admin', 'verified'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/admin/reports/sales', SalesReportController::class)->name('admin.reports.sales');
     Route::resource('/admin/categories', CategoryController::class)
         ->except('show')
         ->names('admin.categories');

@@ -59,6 +59,7 @@
                             ['label' => 'Flower Inventory', 'route' => 'admin.flowers.index', 'active' => 'admin.flowers.*', 'icon' => 'M12 12c-5-1-6-5-5-9 4 1 6 4 5 9ZM12 12c1-5 5-6 9-5-1 4-4 6-9 5ZM12 12c5 1 6 5 5 9-4-1-6-4-5-9ZM12 12c-1 5-5 6-9 5 1-4 4-6 9-5ZM12 12v9'],
                             ['label' => 'Categories', 'route' => 'admin.categories.index', 'active' => 'admin.categories.*', 'icon' => 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
                             ['label' => 'Orders', 'route' => 'admin.orders.index', 'active' => 'admin.orders.*', 'icon' => 'M6 3h12l2 3v15H4V6zM8 10h8M8 14h8M8 18h5'],
+                            ['label' => 'Sales Report', 'route' => 'admin.reports.sales', 'active' => 'admin.reports.*', 'icon' => 'M4 19V5m0 14h16M8 15v-4m4 4V7m4 8V9m4 6V4'],
                             ['label' => 'Payments', 'route' => 'admin.payments.index', 'active' => 'admin.payments.*', 'icon' => 'M3 6h18v13H3zM3 10h18M7 15h4'],
                             ['label' => 'Bouquet Capacity', 'route' => 'admin.bouquet-capacity.index', 'active' => 'admin.bouquet-capacity.*', 'icon' => 'M4 5h16v15H4zM8 3v4M16 3v4M4 9h16M8 13h3M8 16h6'],
                             ['label' => 'DIY Additional Pricing', 'route' => 'admin.diy-additional-pricing.index', 'active' => 'admin.diy-additional-pricing.*', 'icon' => 'M12 3v18M5 8h14M7 16h10'],
