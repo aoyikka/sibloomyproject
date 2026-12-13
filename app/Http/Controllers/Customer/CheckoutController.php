@@ -100,7 +100,7 @@ class CheckoutController extends Controller
             return redirect()->route('customer.cart')->with('status', 'Your cart is empty.');
         }
 
-        $proofPath = $request->file('payment_proof')?->store('payment-proofs', 'public');
+        $proofPath = $request->file('payment_proof')?->store('payment-proofs', 'local');
         if (! is_string($proofPath)) {
             throw new RuntimeException('The payment proof could not be stored. Please try uploading it again.');
         }
@@ -108,7 +108,7 @@ class CheckoutController extends Controller
         try {
             $order = $checkout->placeOrder($validated, $storedItems, $proofPath);
         } catch (Throwable $exception) {
-            Storage::disk('public')->delete($proofPath);
+            Storage::disk('local')->delete($proofPath);
 
             throw $exception;
         }

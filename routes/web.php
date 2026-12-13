@@ -94,6 +94,7 @@ Route::middleware(['auth', 'admin', 'verified'])->group(function () {
         ->name('admin.payment-methods.toggle-active');
     Route::get('/admin/payments', [PaymentController::class, 'index'])->name('admin.payments.index');
     Route::get('/admin/payments/{payment}', [PaymentController::class, 'show'])->name('admin.payments.show');
+    Route::get('/admin/payments/{payment}/proof', [PaymentController::class, 'proof'])->name('admin.payments.proof');
     Route::resource('/admin/products', ProductController::class)
         ->except('show')
         ->names('admin.products');

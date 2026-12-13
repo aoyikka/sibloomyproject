@@ -30,7 +30,7 @@ class OrderWorkflowService
                 $payment->status !== Payment::STATUS_PENDING
                 || $payment->verified_at !== null
                 || $payment->proof_image === null
-                || ! Storage::disk('public')->exists($payment->proof_image)
+                || ! Storage::disk('local')->exists($payment->proof_image)
                 || (float) $payment->amount <= 0
                 || number_format((float) $payment->amount, 2, '.', '') !== number_format((float) $order->total, 2, '.', '')
             ) {

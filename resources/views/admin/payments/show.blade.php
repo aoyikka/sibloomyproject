@@ -81,8 +81,8 @@
             </div>
             @if ($payment->proof_image)
                 <div class="p-5">
-                    <x-image-lightbox-trigger :src="asset('storage/'.$payment->proof_image)" :alt="'Payment proof for '.($payment->order?->order_code ?? 'payment '.$payment->id)" class="block w-full rounded-xl focus:outline-none focus:ring-4 focus:ring-rose-200">
-                        <img src="{{ asset('storage/'.$payment->proof_image) }}" alt="Payment proof for {{ $payment->order?->order_code ?? 'payment '.$payment->id }}" class="max-h-[34rem] w-full rounded-xl border border-rose-100 bg-rose-50 object-contain">
+                    <x-image-lightbox-trigger :src="route('admin.payments.proof', $payment)" :alt="'Payment proof for '.($payment->order?->order_code ?? 'payment '.$payment->id)" class="block w-full rounded-xl focus:outline-none focus:ring-4 focus:ring-rose-200">
+                        <img src="{{ route('admin.payments.proof', $payment) }}" alt="Payment proof for {{ $payment->order?->order_code ?? 'payment '.$payment->id }}" class="max-h-[34rem] w-full rounded-xl border border-rose-100 bg-rose-50 object-contain">
                         <span class="mt-3 inline-block text-sm font-medium text-rose-600 hover:underline">View full-size proof</span>
                     </x-image-lightbox-trigger>
                 </div>

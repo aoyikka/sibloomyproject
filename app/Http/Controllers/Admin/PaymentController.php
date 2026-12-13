@@ -7,7 +7,9 @@ use App\Models\Payment;
 use App\Models\PaymentMethod;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PaymentController extends Controller
 {
@@ -60,5 +62,21 @@ class PaymentController extends Controller
         ]);
 
         return view('admin.payments.show', compact('payment'));
+    }
+
+    public function proof(Payment $payment): StreamedResponse
+    {
+        $path = $payment->proof_image;
+        abort_unless(
+            is_string($path)
+                && preg_match('#\Apayment-proofs/[A-Za-z0-9][A-Za-z0-9._-]*\.(?:jpe?g|png|webp)\z#i', $path) === 1
+                && Storage::disk('local')->exists($path),
+            404,
+        );
+
+        return Storage::disk('local')->response($path, basename($path), [
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 }

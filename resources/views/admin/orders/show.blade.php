@@ -156,8 +156,8 @@
                                 </div>
                                 <div>
                                     @if ($payment->proof_image)
-                                        <x-image-lightbox-trigger :src="asset('storage/'.$payment->proof_image)" :alt="'Payment proof for '.$order->order_code" class="block w-full rounded-xl focus:outline-none focus:ring-4 focus:ring-rose-200">
-                                            <img src="{{ asset('storage/'.$payment->proof_image) }}" alt="Payment proof for {{ $order->order_code }}" class="max-h-72 w-full rounded-xl border border-rose-100 bg-rose-50 object-contain">
+                                        <x-image-lightbox-trigger :src="route('admin.payments.proof', $payment)" :alt="'Payment proof for '.$order->order_code" class="block w-full rounded-xl focus:outline-none focus:ring-4 focus:ring-rose-200">
+                                            <img src="{{ route('admin.payments.proof', $payment) }}" alt="Payment proof for {{ $order->order_code }}" class="max-h-72 w-full rounded-xl border border-rose-100 bg-rose-50 object-contain">
                                             <span class="mt-2 inline-block text-xs font-medium text-rose-600 hover:underline">View payment proof</span>
                                         </x-image-lightbox-trigger>
                                     @else
