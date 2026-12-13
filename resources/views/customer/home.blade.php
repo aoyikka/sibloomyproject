@@ -69,7 +69,7 @@
             </div>
         @else
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($categories as $index => $category)
+                @foreach ($categories->take(2) as $index => $category)
                     @php
                         $categoryTone = ['bg-rose-50 text-rose-400', 'bg-amber-50 text-amber-500', 'bg-emerald-50 text-emerald-500'][$index % 3];
                     @endphp
@@ -91,6 +91,10 @@
                         </span>
                     </a>
                 @endforeach
+                <a href="{{ route('customer.shop', ['browse' => 'categories']) }}" class="group flex min-h-40 items-center justify-center gap-3 overflow-hidden rounded-2xl border border-rose-200 bg-white p-6 text-center shadow-sm shadow-rose-100/30 transition hover:-translate-y-1 hover:border-rose-300 hover:bg-rose-50/60 hover:shadow-lg hover:shadow-rose-100/50">
+                    <span class="font-display text-3xl font-medium text-slate-800 transition group-hover:text-rose-500">More categories</span>
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-500 transition group-hover:bg-rose-400 group-hover:text-white" aria-hidden="true">&rarr;</span>
+                </a>
             </div>
         @endif
     </section>
@@ -153,40 +157,58 @@
                 <p class="font-display text-2xl text-slate-700">Fresh bouquets are on their way.</p>
                 <p class="mt-2 text-sm text-slate-500">Available arrangements will be shown here.</p>
             </div>
-        @else
-            <div class="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($products as $product)
-                    <article class="group">
-                        <a href="{{ route('customer.products.show', $product) }}" class="relative block overflow-hidden rounded-2xl bg-rose-50">
-                            @if ($product->image)
-                                <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}" loading="lazy" class="block aspect-square w-full object-cover transition duration-500 group-hover:scale-[1.035]">
-                            @else
-                                <div class="flex aspect-square items-center justify-center bg-gradient-to-br from-rose-50 via-[#fffaf6] to-amber-50">
-                                    <svg aria-hidden="true" class="h-24 w-24 text-rose-300 transition duration-500 group-hover:scale-110" viewBox="0 0 40 40" fill="none">
-                                        <path d="M20 22c-4.5-4.4-2.8-9.8 0-13 2.8 3.2 4.5 8.6 0 13Z" fill="currentColor"/>
-                                        <path d="M20 22c-6.2.2-8.8-4.2-9.5-8.5 4.8.4 9.2 3.1 9.5 8.5Zm0 0c6.2.2 8.8-4.2 9.5-8.5-4.8.4-9.2 3.1-9.5 8.5Z" fill="currentColor" opacity=".7"/>
-                                        <path d="M20 22c-3.8 5.2-9.1 4.6-12.6 2.6 2.6-4.1 7.2-6.4 12.6-2.6Zm0 0c3.8 5.2 9.1 4.6 12.6 2.6-2.6-4.1-7.2-6.4-12.6-2.6Z" fill="currentColor" opacity=".5"/>
-                                        <circle cx="20" cy="21.5" r="2.4" fill="white"/>
-                                    </svg>
-                                </div>
-                            @endif
-                            <span class="absolute bottom-4 right-4 inline-flex h-10 w-10 translate-y-2 items-center justify-center rounded-full bg-white text-slate-700 opacity-0 shadow-md transition group-hover:translate-y-0 group-hover:opacity-100" aria-hidden="true">&rarr;</span>
-                        </a>
-                        <div class="flex items-start justify-between gap-3 pt-4">
-                            <div>
-                                <h3 class="font-display text-2xl font-medium text-slate-800 transition group-hover:text-rose-500">
-                                    <a href="{{ route('customer.products.show', $product) }}">{{ $product->name }}</a>
-                                </h3>
-                                @if ($product->occasions->isNotEmpty())
-                                    <p class="mt-1 text-xs text-slate-400">{{ $product->occasions->take(2)->pluck('name')->join(' · ') }}</p>
-                                @endif
-                            </div>
-                            <p class="shrink-0 pt-1 text-sm font-semibold text-slate-700">Rp {{ number_format((float) $product->price, 0, ',', '.') }}</p>
-                        </div>
-                    </article>
-                @endforeach
-            </div>
         @endif
+        <div class="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach ($products as $product)
+                <article class="group">
+                    <a href="{{ route('customer.products.show', $product) }}" class="relative block overflow-hidden rounded-2xl bg-rose-50">
+                        @if ($product->image)
+                            <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}" loading="lazy" class="block aspect-square w-full object-cover transition duration-500 group-hover:scale-[1.035]">
+                        @else
+                            <div class="flex aspect-square items-center justify-center bg-gradient-to-br from-rose-50 via-[#fffaf6] to-amber-50">
+                                <svg aria-hidden="true" class="h-24 w-24 text-rose-300 transition duration-500 group-hover:scale-110" viewBox="0 0 40 40" fill="none">
+                                    <path d="M20 22c-4.5-4.4-2.8-9.8 0-13 2.8 3.2 4.5 8.6 0 13Z" fill="currentColor"/>
+                                    <path d="M20 22c-6.2.2-8.8-4.2-9.5-8.5 4.8.4 9.2 3.1 9.5 8.5Zm0 0c6.2.2 8.8-4.2 9.5-8.5-4.8.4-9.2 3.1-9.5 8.5Z" fill="currentColor" opacity=".7"/>
+                                    <path d="M20 22c-3.8 5.2-9.1 4.6-12.6 2.6 2.6-4.1 7.2-6.4 12.6-2.6Zm0 0c3.8 5.2 9.1 4.6 12.6 2.6-2.6-4.1-7.2-6.4-12.6-2.6Z" fill="currentColor" opacity=".5"/>
+                                    <circle cx="20" cy="21.5" r="2.4" fill="white"/>
+                                </svg>
+                            </div>
+                        @endif
+                        <span class="absolute bottom-4 right-4 inline-flex h-10 w-10 translate-y-2 items-center justify-center rounded-full bg-white text-slate-700 opacity-0 shadow-md transition group-hover:translate-y-0 group-hover:opacity-100" aria-hidden="true">&rarr;</span>
+                    </a>
+                    <div class="flex items-start justify-between gap-3 pt-4">
+                        <div>
+                            <h3 class="font-display text-2xl font-medium text-slate-800 transition group-hover:text-rose-500">
+                                <a href="{{ route('customer.products.show', $product) }}">{{ $product->name }}</a>
+                            </h3>
+                            @if ($product->occasions->isNotEmpty())
+                                <p class="mt-1 text-xs text-slate-400">{{ $product->occasions->take(2)->pluck('name')->join(' · ') }}</p>
+                            @endif
+                        </div>
+                        <p class="shrink-0 pt-1 text-sm font-semibold text-slate-700">Rp {{ number_format((float) $product->price, 0, ',', '.') }}</p>
+                    </div>
+                </article>
+            @endforeach
+            <article class="group">
+                <a href="{{ route('customer.shop') }}" class="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50 via-[#fffaf6] to-amber-50 p-6 text-center shadow-sm shadow-rose-100/30 transition hover:-translate-y-1 hover:border-rose-200 hover:shadow-lg hover:shadow-rose-100/50">
+                    <span aria-hidden="true" class="absolute -right-8 -top-8 h-40 w-40 rounded-full border border-rose-200/70 transition duration-500 group-hover:scale-110"></span>
+                    <span aria-hidden="true" class="absolute bottom-5 left-5 h-24 w-24 rounded-full bg-white/70 blur-sm"></span>
+                    <span class="relative">
+                        <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-rose-500">SIBLOOMY collection</span>
+                        <span class="mt-2 block font-display text-4xl font-medium text-slate-800 transition group-hover:text-rose-500">More</span>
+                        <span class="mx-auto mt-4 flex h-10 w-10 items-center justify-center rounded-full bg-white text-rose-500 shadow-sm transition group-hover:bg-rose-400 group-hover:text-white" aria-hidden="true">
+                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none">
+                                <path d="M3.5 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                    </span>
+                </a>
+                <div class="pt-4">
+                    <h3 class="font-display text-2xl font-medium text-slate-800 transition group-hover:text-rose-500">All bouquets</h3>
+                    <p class="mt-1 text-xs text-slate-400">Explore the complete collection</p>
+                </div>
+            </article>
+        </div>
     </section>
 
     <section class="mx-auto max-w-7xl px-5 pb-16 sm:px-8 sm:pb-20 lg:px-10">

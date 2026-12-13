@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use RuntimeException;
 use Throwable;
 
 class OccasionController extends Controller
@@ -43,7 +44,7 @@ class OccasionController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validatedOccasionData($request);
-        $imagePath = $request->file('image')?->store('occasions', 'public');
+        $imagePath = $this->storeOccasionImage($request);
 
         try {
             $occasion = Occasion::create([
@@ -51,9 +52,7 @@ class OccasionController extends Controller
                 'image' => $imagePath,
             ]);
         } catch (Throwable $exception) {
-            if ($imagePath !== null) {
-                Storage::disk('public')->delete($imagePath);
-            }
+            $this->deleteOccasionImage($imagePath);
 
             throw $exception;
         }
@@ -74,26 +73,32 @@ class OccasionController extends Controller
     public function update(Request $request, Occasion $occasion): RedirectResponse
     {
         $validated = $this->validatedOccasionData($request, $occasion);
-        $newImagePath = $request->file('image')?->store('occasions', 'public');
-        $previousImagePath = $occasion->image;
+        $newImagePath = $this->storeOccasionImage($request);
         $removeImage = $newImagePath === null && $request->boolean('remove_image');
-        $imagePath = $newImagePath ?? ($removeImage ? null : $previousImagePath);
 
         try {
-            $occasion->update([
-                ...$validated,
-                'image' => $imagePath,
-            ]);
+            $previousImagePath = DB::transaction(function () use ($validated, $occasion, $newImagePath, $removeImage): ?string {
+                $lockedOccasion = Occasion::query()
+                    ->whereKey($occasion->getKey())
+                    ->lockForUpdate()
+                    ->firstOrFail();
+                $previousImagePath = $lockedOccasion->image;
+
+                $lockedOccasion->update([
+                    ...$validated,
+                    'image' => $newImagePath ?? ($removeImage ? null : $previousImagePath),
+                ]);
+
+                return $previousImagePath;
+            });
         } catch (Throwable $exception) {
-            if ($newImagePath !== null) {
-                Storage::disk('public')->delete($newImagePath);
-            }
+            $this->deleteOccasionImage($newImagePath);
 
             throw $exception;
         }
 
-        if ($previousImagePath !== null && $imagePath !== $previousImagePath) {
-            Storage::disk('public')->delete($previousImagePath);
+        if ($previousImagePath !== null && ($newImagePath !== null || $removeImage)) {
+            $this->deleteOccasionImage($previousImagePath);
         }
 
         return redirect()
@@ -103,21 +108,20 @@ class OccasionController extends Controller
 
     public function destroy(Occasion $occasion): RedirectResponse
     {
-        $imagePath = $occasion->image;
-
-        DB::transaction(function () use ($occasion): void {
+        $imagePath = DB::transaction(function () use ($occasion): ?string {
             $lockedOccasion = Occasion::query()
                 ->whereKey($occasion->getKey())
                 ->lockForUpdate()
                 ->firstOrFail();
+            $imagePath = $lockedOccasion->image;
 
             $lockedOccasion->products()->detach();
             $lockedOccasion->delete();
+
+            return $imagePath;
         });
 
-        if ($imagePath !== null) {
-            Storage::disk('public')->delete($imagePath);
-        }
+        $this->deleteOccasionImage($imagePath);
 
         return redirect()
             ->route('admin.occasions.index')
@@ -150,5 +154,28 @@ class OccasionController extends Controller
             'name.unique' => 'An occasion with this name already exists.',
             'slug.unique' => 'This slug is already in use. Please choose another one.',
         ]);
+    }
+
+    private function storeOccasionImage(Request $request): ?string
+    {
+        if (! $request->hasFile('image')) {
+            return null;
+        }
+
+        $path = $request->file('image')->store('occasions', 'public');
+        if (! is_string($path) || $path === '') {
+            throw new RuntimeException('The occasion image could not be stored. Please try again.');
+        }
+
+        return $path;
+    }
+
+    private function deleteOccasionImage(?string $path): void
+    {
+        $disk = Storage::disk('public');
+
+        if ($path !== null && $disk->exists($path) && ! $disk->delete($path)) {
+            throw new RuntimeException('An occasion image could not be removed from public storage.');
+        }
     }
 }

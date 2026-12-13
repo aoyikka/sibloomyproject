@@ -62,7 +62,7 @@
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">
                                         @if ($occasion->image)
-                                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($occasion->image) }}" alt="" class="h-11 w-11 rounded-xl border border-rose-100 object-cover">
+                                            <img src="{{ asset('storage/'.$occasion->image) }}" alt="" class="h-11 w-11 rounded-xl border border-rose-100 object-cover">
                                         @else
                                             <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-50 text-rose-400">
                                                 <svg aria-hidden="true" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-5-1-6-5-5-9 4 1 6 4 5 9ZM12 12c1-5 5-6 9-5-1 4-4 6-9 5ZM12 12c5 1 6 5 5 9-4-1-6-4-5-9ZM12 12c-1 5-5 6-9 5 1-4 4-6 9-5ZM12 12v9" /></svg>

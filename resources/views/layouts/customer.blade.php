@@ -38,7 +38,7 @@
                                 Shop
                                 <svg aria-hidden="true" class="h-4 w-4 transition" x-bind:class="shopOpen ? 'rotate-180' : ''" viewBox="0 0 20 20" fill="none"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             </button>
-                            <div id="desktop-shop-menu" x-cloak x-show="shopOpen" x-transition.origin.top.left class="absolute left-1/2 top-full z-50 mt-5 w-[min(760px,90vw)] -translate-x-1/2 rounded-2xl border border-rose-100 bg-white p-6 shadow-xl shadow-rose-100/50">
+                            <div id="desktop-shop-menu" x-cloak x-show="shopOpen" x-transition.origin.top.center class="fixed left-1/2 top-[96px] z-50 w-[min(760px,90vw)] -translate-x-1/2 rounded-2xl border border-rose-100 bg-white p-6 shadow-xl shadow-rose-100/50">
                                 <div class="grid gap-6 sm:grid-cols-3">
                                     <div>
                                         <p class="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-rose-400">By occasion</p>

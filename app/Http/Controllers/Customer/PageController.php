@@ -22,16 +22,21 @@ class PageController extends Controller
             'search' => ['nullable', 'string', 'max:255'],
             'category' => ['nullable', 'string', 'max:255'],
             'occasion' => ['nullable', 'string', 'max:255'],
-            'browse' => ['nullable', 'in:occasions'],
+            'browse' => ['nullable', 'in:categories,occasions'],
             'color' => ['nullable', 'string', 'in:'.implode(',', array_keys(Product::COLORS))],
         ]);
         $search = trim($filters['search'] ?? '');
+        $browseCategories = ($filters['browse'] ?? null) === 'categories';
         $browseOccasions = ($filters['browse'] ?? null) === 'occasions';
         $categories = $this->availableCategories();
         $occasions = Occasion::active()
             ->whereHas('products', fn (Builder $products) => $products->active())
             ->orderBy('name')
             ->get(['id', 'name', 'slug']);
+
+        if ($browseCategories) {
+            return view('customer.shop', compact('categories', 'browseCategories'));
+        }
 
         if ($browseOccasions) {
             return view('customer.shop', compact('occasions', 'browseOccasions'));
@@ -163,9 +168,7 @@ class PageController extends Controller
     private function availableCategories()
     {
         return Category::query()
-            ->whereHas('flowers', fn (Builder $flowers) => $flowers
-                ->active())
             ->orderBy('name')
-            ->get(['id', 'name', 'slug']);
+            ->get(['id', 'name', 'slug', 'description']);
     }
 }

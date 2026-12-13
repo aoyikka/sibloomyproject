@@ -1,10 +1,44 @@
 @extends('layouts.customer')
 
-@section('title', ($browseOccasions ?? false) ? 'Shop by Occasion' : 'Shop Flowers & Bouquets')
+@section('title', ($browseCategories ?? false) ? 'Flower Categories' : (($browseOccasions ?? false) ? 'Shop by Occasion' : 'Shop Flowers & Bouquets'))
 @section('meta_description', 'Browse SIBLOOMY ready-made bouquets and individual flowers.')
 
 @section('content')
-    @if ($browseOccasions ?? false)
+    @if ($browseCategories ?? false)
+        <section class="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-10">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-rose-500">Explore the collection</p>
+            <h1 class="mt-3 font-display text-5xl font-medium text-slate-800 sm:text-6xl">Flower categories</h1>
+            <p class="mt-4 max-w-xl text-sm leading-6 text-slate-600">Browse the flowers and styles that speak to you.</p>
+
+            @if ($categories->isEmpty())
+                <div class="mt-8 rounded-2xl border border-dashed border-rose-200 bg-rose-50/30 px-6 py-12 text-center">
+                    <p class="font-display text-2xl text-slate-700">Our flower categories are taking shape.</p>
+                    <p class="mt-2 text-sm text-slate-500">Check back soon for more ways to explore.</p>
+                </div>
+            @else
+                <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($categories as $category)
+                        <a href="{{ route('customer.shop', ['category' => $category->slug]) }}" class="group flex min-h-40 items-center justify-between overflow-hidden rounded-2xl border border-rose-100/70 bg-white p-6 shadow-sm shadow-rose-100/30 transition hover:-translate-y-1 hover:border-rose-200 hover:shadow-lg hover:shadow-rose-100/50">
+                            <div class="max-w-[70%]">
+                                <span class="text-[10px] font-semibold uppercase tracking-[0.17em] text-rose-400">Explore flowers</span>
+                                <h2 class="mt-2 font-display text-3xl font-medium text-slate-800 transition group-hover:text-rose-500">{{ $category->name }}</h2>
+                                @if ($category->description)
+                                    <p class="mt-2 line-clamp-2 text-sm leading-5 text-slate-500">{{ $category->description }}</p>
+                                @endif
+                            </div>
+                            <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-400 transition duration-300 group-hover:rotate-6 group-hover:scale-105">
+                                <svg aria-hidden="true" class="h-9 w-9" viewBox="0 0 40 40" fill="none">
+                                    <path d="M20 22c-4.5-4.4-2.8-9.8 0-13 2.8 3.2 4.5 8.6 0 13Z" fill="currentColor"/>
+                                    <path d="M20 22c-6.2.2-8.8-4.2-9.5-8.5 4.8.4 9.2 3.1 9.5 8.5Zm0 0c6.2.2 8.8-4.2 9.5-8.5-4.8.4-9.2 3.1-9.5 8.5Z" fill="currentColor" opacity=".7"/>
+                                    <circle cx="20" cy="21.5" r="2.4" fill="white"/>
+                                </svg>
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+    @elseif ($browseOccasions ?? false)
         <section class="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-10">
             <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-rose-500">Celebrate every moment</p>
             <h1 class="mt-3 font-display text-5xl font-medium text-slate-800 sm:text-6xl">Shop by occasion</h1>

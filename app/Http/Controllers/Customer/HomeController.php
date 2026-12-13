@@ -15,8 +15,6 @@ class HomeController extends Controller
     public function __invoke(): View
     {
         $categories = Category::query()
-            ->whereHas('flowers', fn (Builder $flowers) => $flowers
-                ->active())
             ->orderBy('name')
             ->get(['id', 'name', 'slug', 'description']);
 
@@ -29,7 +27,7 @@ class HomeController extends Controller
         $products = Product::active()
             ->with(['occasions' => fn (BelongsToMany $occasions) => $occasions->active()->select('occasions.id', 'name', 'slug')])
             ->orderByDesc('created_at')
-            ->take(6)
+            ->take(5)
             ->get(['id', 'name', 'description', 'price', 'image', 'primary_color']);
 
         return view('customer.home', compact('categories', 'occasions', 'products'));
