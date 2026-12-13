@@ -16,14 +16,14 @@ class HomeController extends Controller
     {
         $categories = Category::query()
             ->whereHas('flowers', fn (Builder $flowers) => $flowers
-                ->active()
-                ->whereHas('productIngredients.product', fn (Builder $products) => $products->active()))
+                ->active())
             ->orderBy('name')
             ->get(['id', 'name', 'slug', 'description']);
 
         $occasions = Occasion::active()
             ->whereHas('products', fn (Builder $products) => $products->active())
             ->orderBy('name')
+            ->take(5)
             ->get(['id', 'name', 'slug', 'description', 'image']);
 
         $products = Product::active()

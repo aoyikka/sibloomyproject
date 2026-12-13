@@ -29,8 +29,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer('layouts.customer', function (ViewContract $view): void {
             $categories = Category::query()
                 ->whereHas('flowers', fn (Builder $flowers) => $flowers
-                    ->active()
-                    ->whereHas('productIngredients.product', fn (Builder $products) => $products->active()))
+                    ->active())
                 ->orderBy('name')
                 ->get(['id', 'name', 'slug']);
 

@@ -103,40 +103,40 @@
                 <p class="mx-auto mt-3 max-w-lg text-sm leading-6 text-slate-500">A thoughtful way to say congratulations, thank you, or simply, "I'm thinking of you."</p>
             </div>
             @if ($occasions->isEmpty())
-                <div class="rounded-2xl border border-dashed border-rose-200 bg-white/70 px-6 py-10 text-center">
-                    <p class="font-display text-2xl text-slate-700">The right occasion is just around the corner.</p>
-                    <p class="mt-2 text-sm text-slate-500">Our occasion collection will appear here as it becomes available.</p>
-                </div>
-            @else
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach ($occasions as $occasion)
-                        <a href="{{ route('customer.shop', ['occasion' => $occasion->slug]) }}" class="group relative isolate flex min-h-56 items-end overflow-hidden rounded-2xl bg-rose-100 p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
-                            @if ($occasion->image)
-                                <img src="{{ asset('storage/'.$occasion->image) }}" alt="" loading="lazy" class="absolute inset-0 -z-20 h-full w-full object-cover transition duration-500 group-hover:scale-105">
-                                <div class="absolute inset-0 -z-10 bg-gradient-to-t from-slate-900/70 via-slate-900/10 to-transparent"></div>
-                                <div class="relative text-white">
-                                    <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/75">A moment to celebrate</p>
-                                    <h3 class="mt-1 font-display text-3xl font-medium">{{ $occasion->name }}</h3>
-                                    @if ($occasion->description)
-                                        <p class="mt-1 line-clamp-2 max-w-xs text-sm leading-5 text-white/80">{{ $occasion->description }}</p>
-                                    @endif
-                                </div>
-                            @else
-                                <div class="absolute -right-5 -top-8 -z-10 h-40 w-40 rounded-full border border-rose-200/70 transition duration-500 group-hover:scale-110"></div>
-                                <div class="absolute right-8 top-7 -z-10 h-24 w-24 rounded-full bg-white/60 blur-sm"></div>
-                                <div>
-                                    <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-rose-500">A moment to celebrate</p>
-                                    <h3 class="mt-2 font-display text-3xl font-medium text-slate-800">{{ $occasion->name }}</h3>
-                                    @if ($occasion->description)
-                                        <p class="mt-2 line-clamp-2 max-w-xs text-sm leading-5 text-slate-600">{{ $occasion->description }}</p>
-                                    @endif
-                                </div>
-                            @endif
-                            <span class="absolute bottom-6 right-6 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-slate-600 transition group-hover:bg-rose-400 group-hover:text-white" aria-hidden="true">&rarr;</span>
-                        </a>
-                    @endforeach
-                </div>
+                <p class="mb-4 text-center text-sm text-slate-500">Our occasion collection will appear here as it becomes available.</p>
             @endif
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($occasions as $occasion)
+                    <a href="{{ route('customer.shop', ['occasion' => $occasion->slug]) }}" class="group relative isolate flex min-h-56 items-end overflow-hidden rounded-2xl bg-rose-100 p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+                        @if ($occasion->image)
+                            <img src="{{ asset('storage/'.$occasion->image) }}" alt="" loading="lazy" class="absolute inset-0 -z-20 h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                            <div class="absolute inset-0 -z-10 bg-gradient-to-t from-slate-900/70 via-slate-900/10 to-transparent"></div>
+                            <div class="relative text-white">
+                                <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/75">A moment to celebrate</p>
+                                <h3 class="mt-1 font-display text-3xl font-medium">{{ $occasion->name }}</h3>
+                                @if ($occasion->description)
+                                    <p class="mt-1 line-clamp-2 max-w-xs text-sm leading-5 text-white/80">{{ $occasion->description }}</p>
+                                @endif
+                            </div>
+                        @else
+                            <div class="absolute -right-5 -top-8 -z-10 h-40 w-40 rounded-full border border-rose-200/70 transition duration-500 group-hover:scale-110"></div>
+                            <div class="absolute right-8 top-7 -z-10 h-24 w-24 rounded-full bg-white/60 blur-sm"></div>
+                            <div>
+                                <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-rose-500">A moment to celebrate</p>
+                                <h3 class="mt-2 font-display text-3xl font-medium text-slate-800">{{ $occasion->name }}</h3>
+                                @if ($occasion->description)
+                                    <p class="mt-2 line-clamp-2 max-w-xs text-sm leading-5 text-slate-600">{{ $occasion->description }}</p>
+                                @endif
+                            </div>
+                        @endif
+                        <span class="absolute bottom-6 right-6 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-slate-600 transition group-hover:bg-rose-400 group-hover:text-white" aria-hidden="true">&rarr;</span>
+                    </a>
+                @endforeach
+                <a href="{{ route('customer.shop', ['browse' => 'occasions']) }}" class="group flex min-h-56 items-center justify-center gap-3 rounded-2xl border border-rose-200 bg-white p-6 text-center shadow-sm shadow-rose-100/30 transition hover:-translate-y-1 hover:border-rose-300 hover:bg-rose-50/60 hover:shadow-lg hover:shadow-rose-100/50">
+                    <span class="font-display text-3xl font-medium text-slate-800 transition group-hover:text-rose-500">More occasions</span>
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-500 transition group-hover:bg-rose-400 group-hover:text-white" aria-hidden="true">&rarr;</span>
+                </a>
+            </div>
         </div>
     </section>
 
@@ -159,7 +159,7 @@
                     <article class="group">
                         <a href="{{ route('customer.products.show', $product) }}" class="relative block overflow-hidden rounded-2xl bg-rose-50">
                             @if ($product->image)
-                                <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}" loading="lazy" class="aspect-square w-full object-contain transition duration-500 group-hover:scale-[1.035]">
+                                <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}" loading="lazy" class="block aspect-square w-full object-cover transition duration-500 group-hover:scale-[1.035]">
                             @else
                                 <div class="flex aspect-square items-center justify-center bg-gradient-to-br from-rose-50 via-[#fffaf6] to-amber-50">
                                     <svg aria-hidden="true" class="h-24 w-24 text-rose-300 transition duration-500 group-hover:scale-110" viewBox="0 0 40 40" fill="none">

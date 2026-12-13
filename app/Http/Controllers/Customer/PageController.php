@@ -22,14 +22,21 @@ class PageController extends Controller
             'search' => ['nullable', 'string', 'max:255'],
             'category' => ['nullable', 'string', 'max:255'],
             'occasion' => ['nullable', 'string', 'max:255'],
+            'browse' => ['nullable', 'in:occasions'],
             'color' => ['nullable', 'string', 'in:'.implode(',', array_keys(Product::COLORS))],
         ]);
         $search = trim($filters['search'] ?? '');
+        $browseOccasions = ($filters['browse'] ?? null) === 'occasions';
         $categories = $this->availableCategories();
         $occasions = Occasion::active()
             ->whereHas('products', fn (Builder $products) => $products->active())
             ->orderBy('name')
             ->get(['id', 'name', 'slug']);
+
+        if ($browseOccasions) {
+            return view('customer.shop', compact('occasions', 'browseOccasions'));
+        }
+
         $availableColorKeys = Product::active()
             ->get(['primary_color', 'secondary_colors'])
             ->flatMap(fn (Product $product) => array_merge(

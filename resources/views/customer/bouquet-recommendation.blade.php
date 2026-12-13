@@ -123,11 +123,11 @@
                                     <div aria-hidden="true" class="absolute inset-x-0 top-0 z-20 h-1 bg-gradient-to-r from-rose-200 via-rose-400 to-amber-200"></div>
                                 @endif
                                 <div class="relative z-10 grid sm:grid-cols-[minmax(10rem,0.8fr)_minmax(0,1.2fr)]">
-                                    <a href="{{ route('customer.products.show', $product) }}" class="relative block min-h-56 overflow-hidden bg-rose-50 sm:min-h-full">
+                                    <a href="{{ route('customer.products.show', $product) }}" class="relative block aspect-[4/3] self-start overflow-hidden bg-rose-50 sm:aspect-square">
                                         @if ($product->image)
                                             <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}" loading="lazy" class="absolute inset-0 h-full w-full object-cover">
                                         @else
-                                            <div class="flex min-h-56 h-full items-center justify-center bg-gradient-to-br from-rose-50 via-[#fffaf6] to-amber-50">
+                                            <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-rose-50 via-[#fffaf6] to-amber-50">
                                                 <svg aria-hidden="true" class="h-20 w-20 text-rose-300" viewBox="0 0 40 40" fill="none"><path d="M20 22c-4.5-4.4-2.8-9.8 0-13 2.8 3.2 4.5 8.6 0 13Zm0 0c-6.2.2-8.8-4.2-9.5-8.5 4.8.4 9.2 3.1 9.5 8.5Zm0 0c6.2.2 8.8-4.2 9.5-8.5-4.8.4-9.2 3.1-9.5 8.5Z" fill="currentColor"/><circle cx="20" cy="21.5" r="2.4" fill="white"/></svg>
                                             </div>
                                         @endif
