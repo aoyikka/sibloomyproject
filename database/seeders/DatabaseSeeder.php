@@ -13,6 +13,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        if (! app()->environment('local')) {
+            return;
+        }
+
         $admin = User::updateOrCreate(
             ['email' => 'admin@sibloomy.com'],
             [
